@@ -28,7 +28,7 @@ button{font:inherit;color:inherit}
 .mode[aria-pressed=true],.card[aria-pressed=true]{border-color:var(--gold);background:#232b36}
 #best{margin:4px 0 16px;color:var(--gold);font-weight:600}
 .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
-#vrow{grid-template-columns:repeat(3,minmax(0,1fr))}
+#vrow{grid-template-columns:repeat(4,minmax(0,1fr))}
 .card{background:#11151b;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;cursor:pointer;min-height:44px}
 .card img{width:100%;max-width:120px;aspect-ratio:1;display:block;margin:0 auto}
 .card b{display:block;font:400 22px/1.1 Bangers,Impact,sans-serif;letter-spacing:1px}
@@ -620,7 +620,67 @@ const VILLAINS=[
  sup:f=>{shake=1.2;ring(f,{c:0xff3b3b,speed:.35,max:13,dmg:18,stun:40,y:0,quake:1})},
  look:{suit:0x5a5f6a,limb:0x33363d,glove:0xff3b3b,gloveE:0x801010,skin:0x6a707a,head:'box',scale:1.5,bulk:1.55,extra:(r)=>{
   part(BOX,new THREE.MeshBasicMaterial({color:0xff3b3b}),.34,.06,.04,0,2.06,.23,r);part(BOX,M(0x44484f),.32,.36,.5,.48,1.9,0,r);part(BOX,M(0x44484f),.32,.36,.5,-.48,1.9,0,r);
-  part(CYL,M(0x999999),.02,.5,.02,.15,2.45,0,r);return null}}}
+  part(CYL,M(0x999999),.02,.5,.02,.15,2.45,0,r);return null}}},
+{id:'venoma',name:'Venoma',tag:'Spider queen. Bouncing venom. Super: a web net that traps heroes.',hp:150,spd:.17,jump:.5,pdmg:10,reach:1,cost:20,range:11,rate:.03,
+ shot:f=>lob(f,{speed:.36,vy:.12,r:.34,dmg:9,c:0xb0ff4a,bounce:2}),
+ sup:f=>ring(f,{c:0xeeeeee,speed:.3,max:11,dmg:8,stun:90,y:f.y}),
+ look:{suit:0x2a1030,limb:0x150818,glove:0xb0ff4a,gloveE:0x4a7a10,skin:0x3a2040,scale:1.1,extra:(r)=>{
+  const lg=M(0x150818),legs=[];[-1,1].forEach(s=>[0,1,2].forEach(i=>{const l=part(BOX,lg,.06,.06,.9,s*.35,1.5+i*.12,-.25,r);l.rotation.y=s*(.6+i*.35);l.rotation.x=-.4;legs.push(l)}));
+  [-.08,.08,-.14,.14].forEach((x,i)=>part(SPH,new THREE.MeshBasicMaterial({color:0xff2a4a}),.05,.05,.05,x,2.12+(i>1?.06:0),.22,r));return()=>{legs.forEach((l,i)=>l.rotation.x=-.4+Math.sin(frame*.2+i)*.12)}}}},
+{id:'bonelord',name:'Bonelord',tag:'Skeleton king. Bone throws. Super: raises two skeleton guards.',hp:170,spd:.12,jump:.4,pdmg:11,reach:1.2,pcd:26,cost:26,range:10,rate:.025,
+ shot:f=>fire(f,{speed:.55,r:.36,dmg:10,c:0xeee6d0}),
+ sup:f=>{for(const s of[-1,1]){const c=mkF(f.def,'v','boss',f.x+Math.cos(f.yaw)*s*2.5,f.z-Math.sin(f.yaw)*s*2.5,{clone:true,hp:30,life:600});c.y=f.y+1;emit(c.x,c.y+1,c.z,0xeee6d0,18,.2)}sfx('beam')},
+ look:{suit:0x2a2a30,limb:0xeee6d0,glove:0xeee6d0,skin:0xeee6d0,head:'box',scale:1.2,bulk:1.15,extra:(r)=>{
+  const g=M(0xffd23d);[-.15,0,.15].forEach(x=>part(CONE,g,.07,.25,.07,x,2.38,0,r));part(BOX,M(0x111111),.1,.08,.04,.09,2.1,.23,r);part(BOX,M(0x111111),.1,.08,.04,-.09,2.1,.23,r);
+  part(BOX,new THREE.MeshBasicMaterial({color:0x4dfff0}),.05,.04,.02,.09,2.1,.26,r);part(BOX,new THREE.MeshBasicMaterial({color:0x4dfff0}),.05,.04,.02,-.09,2.1,.26,r);
+  const cape=part(BOX,M(0x6a1a2a),.65,1.2,.05,0,1.2,-.24,r);return()=>{cape.rotation.x=.15+Math.sin(frame*.1)*.07}}}},
+{id:'gale',name:'Gale',tag:'Wind witch. Gusts that knock heroes back. Super: a cyclone blast.',hp:130,spd:.18,jump:.5,pdmg:8,reach:.9,cost:18,range:13,rate:.032,
+ shot:f=>fire(f,{speed:.7,r:.4,dmg:7,c:0xbff0e0,kb:1.2,kup:.4}),
+ sup:f=>{ring(f,{c:0xbff0e0,speed:.4,max:13,dmg:12,y:f.y});for(const e of foes(f)){const dx=e.x-f.x,dz=e.z-f.z,d=Math.hypot(dx,dz);if(d<13&&d>.1){e.vx+=dx/d*.9;e.vz+=dz/d*.9;e.vy=Math.max(e.vy||0,.35)}}},
+ look:{suit:0x3aa08a,limb:0x1f5a4f,glove:0xbff0e0,gloveE:0x3a8a7a,skin:0xd8f0e8,extra:(r)=>{
+  part(CONE,M(0x1f5a4f),.32,.7,.32,0,2.38,-.05,r).rotation.x=-.2;const sc=part(BOX,M(0xbff0e0),.65,1.1,.04,0,1.2,-.24,r);return()=>{sc.rotation.x=.25+Math.sin(frame*.2)*.15}}}},
+{id:'mirage',name:'Mirage',tag:'Illusionist. Teleports behind heroes and leaves a copy.',hp:120,spd:.17,jump:.45,pdmg:11,reach:1,cost:20,range:11,rate:.03,
+ shot:f=>fire(f,{speed:.75,r:.3,dmg:9,c:0xffb04a}),
+ sup:f=>{const o=nearestHero(f);const c=mkF(f.def,'v','boss',f.x,f.z,{clone:true,hp:25,life:420});c.y=f.y;fxE(f.x,f.y+1,f.z,0xffb04a,20);if(o){f.x=clamp(o.x-Math.sin(o.yaw||0)*2.5,-BOUND,BOUND);f.z=clamp(o.z-Math.cos(o.yaw||0)*2.5,-BOUND,BOUND)}fxE(f.x,f.y+1,f.z,0xffb04a,20);sfx('beam')},
+ look:{suit:0x7a3ab0,limb:0x3a1a5a,glove:0xffb04a,gloveE:0x8a5010,skin:0xe0c0a0,extra:(r)=>{
+  part(BOX,new THREE.MeshBasicMaterial({color:0xffb04a}),.34,.12,.04,0,2.08,.23,r);part(CYL,M(0x2a0a4a),.3,.4,.3,0,2.45,0,r);part(CYL,M(0x2a0a4a),.45,.04,.45,0,2.27,0,r);return null}}},
+{id:'scorch',name:'Scorch',tag:'Flamethrower brute. Short bursts of fire. Super: a fire ring.',hp:180,spd:.13,jump:.38,pdmg:12,reach:1.1,pcd:26,cost:24,range:6,rate:.09,
+ shot:f=>{for(let i=0;i<3;i++){const s=fire(f,{speed:.55+i*.08,r:.42,dmg:4,c:i%2?0xffa020:0xff5010,life:22});s.vx+=rnd(-.06,.06);s.vz+=rnd(-.06,.06)}},
+ sup:f=>ring(f,{c:0xff6a1a,speed:.3,max:10,dmg:20,y:f.y,fire:1}),
+ look:{suit:0x5a4a2a,limb:0x332a18,glove:0x333333,skin:0x6a5a3a,head:'box',scale:1.25,bulk:1.35,extra:(r,p)=>{
+  part(CYL,M(0xc03020),.14,.6,.14,.12,1.5,-.32,r);part(CYL,M(0xc03020),.14,.6,.14,-.12,1.5,-.32,r);part(BOX,M(0x222222),.36,.18,.1,0,2.04,.24,r);
+  part(CYL,M(0x555555),.05,.6,.05,0,-.85,.15,p.arms[1]).rotation.x=Math.PI/2;return null}}},
+{id:'ironhide',name:'Ironhide',tag:'Armored bull. Charges through heroes. Super: a giant charge.',hp:220,spd:.14,jump:.36,pdmg:14,reach:1.3,pcd:30,cost:22,range:7,rate:.02,
+ shot:f=>{f.dash=12;f.dh=new Set();f.dashDmg=12;f.dashC=0xaaaaaa;sfx('swing')},
+ sup:f=>{f.dash=32;f.dh=new Set();f.dashDmg=22;f.dashC=0xff3b3b;shake=.6;sfx('beam')},
+ look:{suit:0x6a6a72,limb:0x3a3a40,glove:0x8a8a92,skin:0x5a3a2a,head:'box',scale:1.35,bulk:1.5,extra:(r)=>{
+  [-1,1].forEach(s=>{const h=part(CONE,M(0xeee6d0),.09,.45,.09,s*.28,2.25,.05,r);h.rotation.z=-s*1.1});part(BOX,new THREE.MeshBasicMaterial({color:0xff3b3b}),.3,.05,.04,0,2.06,.23,r);
+  part(CYL,M(0xffd23d),.06,.04,.06,0,1.95,.28,r).rotation.x=Math.PI/2;return null}}},
+{id:'voidra',name:'Voidra',tag:'Void mage. Dark orbs that chain. Super: a dark storm on every hero.',hp:140,spd:.15,jump:.42,pdmg:9,reach:1,cost:20,range:13,rate:.028,
+ shot:f=>fire(f,{speed:.45,r:.45,dmg:10,c:0x6a2aff,chain:1}),
+ sup:f=>storm(f,15),
+ look:{suit:0x14082a,limb:0x0a0418,glove:0x6a2aff,gloveE:0x30108a,skin:0x30206a,extra:(r)=>{
+  const o=part(SPH,new THREE.MeshBasicMaterial({color:0x8a5aff}),.18,.18,.18,0,2.75,0,r);part(BOX,new THREE.MeshBasicMaterial({color:0x8a5aff}),.3,.05,.04,0,2.06,.23,r);
+  const cl=part(BOX,M(0x14082a),.65,1.25,.05,0,1.15,-.24,r);return()=>{o.position.y=2.75+Math.sin(frame*.08)*.1;cl.rotation.x=.18+Math.sin(frame*.12)*.08}}}},
+{id:'plague',name:'Plague',tag:'Beaked doctor. Heals other villains. Super: a healing burst and a poison ring.',hp:140,spd:.14,jump:.4,pdmg:8,reach:1,cost:22,range:12,rate:.026,
+ shot:f=>lob(f,{speed:.34,r:.36,dmg:9,c:0x7aff7a,aoe:2.2}),
+ sup:f=>{for(const v of fighters)if(v.team=='v'&&!v.dead&&Math.hypot(v.x-f.x,v.z-f.z)<16){v.hp=Math.min(v.max,v.hp+v.max*.3);fxE(v.x,v.y+1.5,v.z,0x7aff7a,12)}ring(f,{c:0x7aff7a,speed:.3,max:9,dmg:10,y:f.y})},
+ look:{suit:0x1a1a1a,limb:0x101010,glove:0x5a3a20,skin:0x1a1a1a,extra:(r)=>{
+  part(CONE,M(0xe8e0c8),.14,.45,.14,0,2.02,.38,r).rotation.x=Math.PI/2;part(CYL,M(0x111111),.34,.3,.34,0,2.42,0,r);part(CYL,M(0x111111),.5,.04,.5,0,2.28,0,r);
+  part(SPH,new THREE.MeshBasicMaterial({color:0x7aff7a}),.06,.06,.06,.1,2.12,.22,r);part(SPH,new THREE.MeshBasicMaterial({color:0x7aff7a}),.06,.06,.06,-.1,2.12,.22,r);return null}}},
+{id:'tidal',name:'Tidal',tag:'Sea monster. Bouncing water bombs. Super: a tidal wave that stuns.',hp:170,spd:.13,jump:.4,pdmg:11,reach:1.2,cost:22,range:11,rate:.026,
+ shot:f=>lob(f,{speed:.38,r:.42,dmg:10,c:0x3ab0ff,aoe:2,bounce:1}),
+ sup:f=>ring(f,{c:0x3ab0ff,speed:.32,max:14,dmg:14,stun:50,y:f.y}),
+ look:{suit:0x1a6a7a,limb:0x0f4a5a,glove:0x3ab0ff,gloveE:0x10508a,skin:0x2a8a8a,head:'box',scale:1.2,bulk:1.3,extra:(r)=>{
+  const tm=M(0x2a8a8a),t=[];[-.15,-.05,.05,.15].forEach((x,i)=>{const k=part(CYL,tm,.05,.4,.05,x,1.85,.25,r);t.push(k)});part(BOX,new THREE.MeshBasicMaterial({color:0xffe04a}),.3,.06,.04,0,2.08,.23,r);
+  [-1,1].forEach(s=>part(CONE,M(0x0f4a5a),.12,.35,.06,s*.3,2.1,0,r).rotation.z=-s*.9);return()=>{t.forEach((k,i)=>k.rotation.x=Math.sin(frame*.15+i)*.3)}}}},
+{id:'overlord',name:'Overlord',tag:'Golden tyrant. Five-way blasts. Super: a royal quake and guards.',hp:260,spd:.11,jump:.36,pdmg:16,reach:1.3,pcd:28,cost:30,range:13,rate:.02,
+ shot:f=>{for(let i=-2;i<=2;i++){const s=fire(f,{speed:.6,r:.32,dmg:7,c:0xffd23d}),a=i*.18,c=Math.cos(a),sn=Math.sin(a),vx=s.vx,vz=s.vz;s.vx=vx*c+vz*sn;s.vz=-vx*sn+vz*c}},
+ sup:f=>{shake=1;ring(f,{c:0xffd23d,speed:.35,max:14,dmg:18,stun:30,y:0,quake:1});const c=mkF(f.def,'v','boss',f.x-Math.sin(f.yaw)*2.5,f.z-Math.cos(f.yaw)*2.5,{clone:true,hp:30,life:520});c.y=f.y+1},
+ look:{suit:0x7a1a2a,limb:0x3a0a14,glove:0xffd23d,gloveE:0x8a6a10,skin:0x8a7a6a,head:'box',scale:1.45,bulk:1.45,extra:(r)=>{
+  const g=M(0xffd23d);[-.18,-.06,.06,.18].forEach(x=>part(CONE,g,.08,.3,.08,x,2.42,0,r));part(BOX,g,.46,.08,.46,0,2.28,0,r);part(BOX,new THREE.MeshBasicMaterial({color:0xff3b3b}),.3,.05,.04,0,2.06,.23,r);
+  [-1,1].forEach(s=>part(BOX,g,.36,.14,.5,s*.48,1.9,0,r));const cape=part(BOX,M(0xb02030),.8,1.4,.05,0,1.15,-.26,r);return()=>{cape.rotation.x=.15+Math.sin(frame*.1)*.06}}}}
+
 ];
 const MINIONS={
  brawler:{id:'brawler',name:'Brawler bot',hp:30,spd:.12,jump:.38,pdmg:6,reach:.8,cost:999,range:1.2,rate:0,smash:.12,pts:100,
@@ -1233,7 +1293,7 @@ let last=performance.now(),acc=0;const STEP=1000/60;
 function loop(ts){requestAnimationFrame(loop);acc+=Math.min(100,ts-last);last=ts;
  if(state!='menu'){let n=0;while(acc>=STEP&&n<4){acc-=STEP;if(state!='pause'&&state!='shop'&&state!='over')tick();else{updParts();updFx()}n++}if(acc>STEP)acc=0;render()}else acc=0}
 requestAnimationFrame(loop);
-window.__cc={netdbg:()=>JSON.stringify(snap()).length,get dbg(){return {mode,wins,roundT,round,my:net&&net.myPeer,mine:myHero()&&myHero().def.id}},gainXP:(h,a)=>gainXP(h,a),punch:f=>punch(f),foes:f=>foes(f),killAll:()=>{for(const e of fighters.slice())if(e.team=='v'&&!e.dead){e.inv=0;hurt(e,99999,hero)}},get queue(){return queue},get heroes(){return heroes},get state(){return state},get hero(){return hero},get fighters(){return fighters},get wave(){return wave},cityP,keys};
+window.__cc={spawnV:(id,x,z)=>mkF(VILLAINS.find(v=>v.id==id),'v','boss',x,z),netdbg:()=>JSON.stringify(snap()).length,get dbg(){return {mode,wins,roundT,round,my:net&&net.myPeer,mine:myHero()&&myHero().def.id}},gainXP:(h,a)=>gainXP(h,a),punch:f=>punch(f),foes:f=>foes(f),killAll:()=>{for(const e of fighters.slice())if(e.team=='v'&&!e.dead){e.inv=0;hurt(e,99999,hero)}},get queue(){return queue},get heroes(){return heroes},get state(){return state},get hero(){return hero},get fighters(){return fighters},get wave(){return wave},cityP,keys};
 }
 }
 </script>
