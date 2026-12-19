@@ -579,7 +579,7 @@ const HEROES=[
  look:{suit:0x4a5a3a,limb:0x2e3a26,glove:0x2a2a2a,boot:0x2a2a2a,skin:0xc98b5a,extra:(r)=>{
   part(SPH,M(0x3a4a2e),.25,.16,.25,0,2.16,0,r);part(BOX,M(0x111111),.42,.09,.08,0,2.06,.2,r);part(BOX,new THREE.MeshBasicMaterial({color:0xff3030}),.1,.06,.03,.1,2.06,.25,r);
   const rf=part(BOX,M(0x222222),.06,.08,1.4,-.22,1.5,-.3,r);rf.rotation.z=.6;part(BOX,M(0x333333),.08,.1,.3,-.22,1.62,-.1,r).rotation.z=.6;return null}}},
-{id:'rook',name:'Rook',tag:'Machine gunner. Sprays fast bullets. Ultimate: a spinning minigun storm.',hp:130,spd:.17,jump:.42,pdmg:10,reach:.9,cost:0,scd:9,
+{id:'rook',name:'Rook',tag:'Machine gunner. Sprays 5 fast bullets, then reloads for 2 seconds. Ultimate: a spinning minigun storm.',mag:5,reload:120,hp:130,spd:.17,jump:.42,pdmg:10,reach:.9,cost:0,scd:9,
  shot:f=>fire(f,{speed:1.2,r:.2,dmg:6,c:0xffd060,safe:1}),sup:f=>{},
  look:{suit:0x5a4a3a,limb:0x2e2620,glove:0x1a1a1a,boot:0x1a1a1a,skin:0xa8714a,bulk:1.15,extra:(r)=>{
   part(BOX,M(0x2a2a2a),.46,.1,.46,0,2.24,0,r);part(BOX,M(0xc8b060),.5,.08,.06,0,1.75,.2,r).rotation.z=.6;
@@ -1002,7 +1002,7 @@ function step(f,inp){
   if(f.kind=='hero'){for(let i=0;i<4;i++){if(press('u'+i))upSkill(f,i);if(press('s'+i))castSkill(f,i)}}
   if(press('punch')&&f.cd<=0){f.pt=16;f.cd=Math.round((d.pcd||22)/fast);sfx('swing');if(f.kind=='hero'){aim(f,5)}}
   const cost=f.rapidT>0||f.kind=='hero'?0:d.cost,scd=f.rapidT>0?7:(d.scd||22);
-  if(!d.shieldHero&&d.shot&&(f.rapidT>0?inp.shot:press('shot'))&&f.cd<=0&&f.en>=cost&&!f.ballOut){f.en-=cost;f.cd=Math.round(scd/fast);f.st=12;d.shot(f)}
+  if(!d.shieldHero&&d.shot&&(f.rapidT>0?inp.shot:press('shot'))&&f.cd<=0&&f.en>=cost&&!f.ballOut){f.en-=cost;f.cd=Math.round(scd/fast);f.st=12;d.shot(f);if(d.mag){f.ammo=(f.ammo==null?d.mag:f.ammo)-1;if(f.ammo<=0){f.ammo=d.mag;f.cd=Math.max(f.cd,d.reload);sfx('block');fxE(f.x,f.y+1.6,f.z,0xbbbbbb,10)}}}
   if(press('sup')&&f.cd<=0&&f.en>=100&&!f.clone&&d.sup){f.en=0;f.cd=40;flashT=Math.max(flashT,4);d.sup(f)}
   if(press('surge')&&f.kind=='hero'&&f.surge>=100){f.surge=0;f.boost=480+180*UPG.surge;flashT=8;shake=.6;sfx('surge');emit(f.x,f.y+1,f.z,0xff5fd2,30,.3,.25,0,30);0}
  }
