@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>City Clash 3D</title>
-<meta name="claude:search" content="City Clash 3D is a third-person superhero brawler set in a blocky 3D city at night. Play alone or with a friend on one keyboard. Pick from five heroes, run around the streets and rooftops, hide behind bunker walls, and fight waves of robot minions and villain bosses. Every hero has three skills and an ultimate, levels up during the fight, and picks a skill to upgrade at each level. Earn points for upgrades between waves and chase a saved high score.">
+<meta name="claude:search" content="City Clash 3D is a third-person superhero brawler set in a blocky 3D city at night. Play alone or with a friend on one keyboard. Pick from six heroes, run around the streets and rooftops, hide behind bunker walls, and fight waves of villains. Every hero has three skills and an ultimate, levels up during the fight, and picks a skill to upgrade at each level. Earn points for upgrades between waves and chase a saved high score.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -27,7 +27,7 @@ button{font:inherit;color:inherit}
 .mode span{font-size:14px;color:var(--dim)}
 .mode[aria-pressed=true],.card[aria-pressed=true]{border-color:var(--gold);background:#232b36}
 #best{margin:4px 0 16px;color:var(--gold);font-weight:600}
-.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:18px}
 #vrow{grid-template-columns:repeat(3,minmax(0,1fr))}
 .card{background:#11151b;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;cursor:pointer;min-height:44px}
 .card img{width:100%;max-width:120px;aspect-ratio:1;display:block;margin:0 auto}
@@ -173,7 +173,7 @@ body.touch.fsok #full{display:grid;top:calc(114px + env(safe-area-inset-top));bo
 </div>
 <div id="menu" hidden>
   <div class="modes">
-    <button class="mode" data-m="waves" aria-pressed="true"><b>Wave mode</b><span>Robot waves, a villain boss every third wave, upgrades between waves.</span></button>
+    <button class="mode" data-m="waves" aria-pressed="true"><b>Wave mode</b><span>Waves of villains, more each wave, upgrades between waves.</span></button>
     <button class="mode" data-m="duel" aria-pressed="false"><b>Duel</b><span>One on one against the villain you pick.</span></button>
     <button class="mode" data-m="versus" aria-pressed="false" hidden><b>Hero vs hero</b><span>The two players fight each other. Best of 3 rounds.</span></button>
   </div>
@@ -239,8 +239,8 @@ body.touch.fsok #full{display:grid;top:calc(114px + env(safe-area-inset-top));bo
     <li>The camera follows both of you. A knocked-out hero comes back 10 seconds later, as long as the other is still standing.</li>
   </ul></section>
   <section><h3>How to play</h3><ul>
-    <li>Beat robots and villains to fill your purple XP bar. Each level, tap the ＋ on a skill to upgrade it. Your ultimate opens at level 3.</li>
-    <li>Heroes hit 50% harder and take a third less damage. Villains and robots have about 12% more health and damage than normal. Your shots never hurt the city.</li>
+    <li>Beat villains to fill your purple XP bar. Each level, tap the ＋ on a skill to upgrade it. Your ultimate opens at level 3.</li>
+    <li>Heroes hit 50% harder and take a third less damage. Villains have about 12% more health and damage than normal.</li>
     <li>Duck behind the stone bunker walls (blue light strips), crates and parked cars: they stop every shot, from both sides.</li>
     <li>Enemies drop power-ups: shield (blocks 3 hits), speed boost, rapid fire, hearts and stars.</li>
     <li>Earn points for knockouts and for keeping the city standing, then spend them in the shop between waves.</li>
@@ -503,7 +503,15 @@ const HEROES=[
  sup:f=>storm(f),
  look:{suit:0x22305e,limb:0x161f40,glove:0xffe14a,gloveE:0x806000,boot:0xffe14a,skin:0xe0b090,extra:(r)=>{
   const hm=M(0xffe14a,0x806000);[-.12,0,.12].forEach((x,i)=>{const c=part(CONE,hm,.08,.3,.08,x,2.28,-.03,r);c.rotation.z=-x*2});
-  const s=part(BOX,M(0xffe14a,0x806000),.1,.6,.05,0,1.4,.2,r);s.rotation.z=.6;return null}}}
+  const s=part(BOX,M(0xffe14a,0x806000),.1,.6,.05,0,1.4,.2,r);s.rotation.z=.6;return null}}},
+{id:'nova',name:'Nova',tag:'Rockets, grenades and shockwaves. Ultimate: a giant nuke that blasts every villain nearby.',hp:115,spd:.18,jump:.42,pdmg:10,reach:.9,cost:20,
+ shot:f=>fire(f,{speed:1,r:.3,dmg:10,c:0xb6ff3d,safe:1}),
+ sup:f=>nuke(f,1),
+ look:{suit:0x4a5a24,limb:0x2a3318,glove:0xc6ff3d,gloveE:0x406000,boot:0x2a2a2a,skin:0xd9a07a,extra:(r)=>{
+  part(SPH,M(0x6a7a34),.26,.18,.26,0,2.14,0,r);part(BOX,M(0x101010),.44,.1,.1,0,2.06,.19,r);part(BOX,M(0xc6ff3d,0x608000),.3,.05,.04,0,2.06,.25,r);
+  part(BOX,M(0x333a2a),.4,.5,.22,0,1.45,-.27,r);const cn=part(CYL,new THREE.MeshBasicMaterial({color:0xb6ff3d}),.08,.36,.08,.12,1.5,-.4,r);part(CYL,new THREE.MeshBasicMaterial({color:0xb6ff3d}),.08,.36,.08,-.12,1.5,-.4,r);
+  part(CYL,M(0xffd23d,0x806000),.14,.02,.14,0,1.5,.21,r).rotation.x=Math.PI/2;
+  return()=>{cn.material.color.setHSL(.24,1,.5+.15*Math.sin(frame*.15))}}}}
 ];
 const VILLAINS=[
 {id:'grimgear',name:'Grimgear',tag:'Heavy brawler with green bolts. Super: a quake that crushes buildings.',hp:170,spd:.13,jump:.4,pdmg:10,reach:1.1,cost:25,range:2,rate:.012,
@@ -586,8 +594,8 @@ function die(e){
  if(e.clone)return;
  for(const h of heroes)gainXP(h,e.kind=='boss'?220:35);
  if(e.kind=='minion'){score+=e.def.pts;points+=e.def.pts;if(Math.random()<.32)drop(e.x,e.y+1,e.z)}
- if(e.kind=='boss'){if(mode=='duel'){finish('win');return}const b=1000*Math.ceil(wave/3);score+=b;points+=b;banner(`${e.def.name} defeated! +${b}`);drop(e.x,e.y+1,e.z,'heart');drop(e.x+1.5,e.y+1,e.z,'star');boss=null;
-  for(const c of fighters)if(c.clone&&!c.dead)removeF(c)}
+ if(e.kind=='boss'){if(mode=='duel'){finish('win');return}const b=500+100*wave;score+=b;points+=b;drop(e.x,e.y+1,e.z,Math.random()<.5?'heart':'star');boss=fighters.find(f=>f.kind=='boss'&&!f.dead&&!f.clone&&f!=e)||null;
+  if(!boss)for(const c of fighters)if(c.clone&&!c.dead)removeF(c)}
 }
 function punch(f){const d=f.def,fx=Math.sin(f.yaw),fz=Math.cos(f.yaw);
  for(const e of foes(f)){const dx=e.x-f.x,dz=e.z-f.z,dist=Math.hypot(dx,dz);if(dist<f.r+e.r+d.reach&&e.y<f.y+f.h&&e.y+e.h>f.y&&(dx*fx+dz*fz)/(dist||1)>.1)hurt(e,d.pdmg,f,.45,.25)}
@@ -631,7 +639,7 @@ const IC={dash:'M3 6l6 6-6 6M11 6l6 6-6 6',ring:'M12 4a8 8 0 1 0 .01 0M12 9a3 3 
  wind:'M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8',gust:'M3 10c3-4 6-4 9 0s6 4 9 0M3 16c3-4 6-4 9 0s6 4 9 0',torn:'M4 5h16M6 9h12M8 13h8M10 17h4M11 21h2',
  fire:'M12 21a6 6 0 0 0 6-6c0-5-6-8-6-12-2 3-6 6-6 12a6 6 0 0 0 6 6z',rain:'M6 3v6M12 3v8M18 3v6M5 15a2 2 0 1 0 .01 0M12 18a2 2 0 1 0 .01 0M19 15a2 2 0 1 0 .01 0',
  fring:'M12 3a9 9 0 1 0 .01 0M12 8c-2 3-2 6 0 8 2-2 2-5 0-8z',meteor:'M21 3l-9 9M16 3l-6 6M21 8l-6 6M8 12a4 4 0 1 0 .01 0',bolt:'M13 2L5 14h6l-2 8 9-12h-6z',
- blink:'M2 12h2M7 12h2M12 12h3M15 7l5 5-5 5',stat:'M12 3a9 9 0 1 0 .01 0M10 6l-3 7h4l-2 5 6-8h-4l2-4z',storm:'M7 15a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4 4 0 0 1 17 15M12 12l-2 4h4l-2 4'};
+ blink:'M2 12h2M7 12h2M12 12h3M15 7l5 5-5 5',stat:'M12 3a9 9 0 1 0 .01 0M10 6l-3 7h4l-2 5 6-8h-4l2-4z',rocket:'M5 19l3-3M12 3c4 1 8 5 9 9l-7 7-9-9 7-7zM14 10a1.5 1.5 0 1 0 .01 0',gren:'M12 8a6 6 0 1 0 .01 0M10 5h4M12 2v3M15 3l2-1',wave:'M4 12a8 8 0 0 1 16 0M7 12a5 5 0 0 1 10 0M10 12a2 2 0 0 1 4 0M2 16h20',nuke:'M12 11a1.5 1.5 0 1 0 .01 0M12 9.5L9 4a8 8 0 0 1 6 0zM13.3 12.7l5.5 3.1a8 8 0 0 1-3 5.2zM10.7 12.7l-5.5 3.1a8 8 0 0 0 3 5.2z',storm:'M7 15a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4 4 0 0 1 17 15M12 12l-2 4h4l-2 4'};
 const SK={
  lumen:[
   {ic:'dash',cd:[300,270,240,210],go:(f,L)=>dashF(f,14,up(18,L),0xffe066)},
@@ -653,12 +661,36 @@ const SK={
   {ic:'rain',cd:[480,450,420,390],go:(f,L)=>{for(let i=0;i<2+L;i++){const s=lob(f,{speed:.42,r:.4,dmg:up(12,L),c:0xff8a2a,safe:1,aoe:2.6});s.vx+=rnd(-.08,.08);s.vz+=rnd(-.08,.08)}}},
   {ic:'fring',cd:[540,500,460,420],go:(f,L)=>ring(f,{c:0xff6a1a,speed:.32,max:8+2*L,dmg:up(18,L),y:f.y,fire:1})},
   {ic:'meteor',cd:[1500,1320,1140],go:(f,L)=>{const s=lob(f,{speed:.45,r:1.3,dmg:60+30*(L-1),c:0xff4a1a,safe:1,aoe:6+L});shake=.6}}],
+ nova:[
+  {ic:'rocket',cd:[240,220,200,180],go:(f,L)=>fire(f,{speed:.95,r:.42,dmg:up(15,L),c:0xb6ff3d,safe:1,aoe:2.8+.3*L})},
+  {ic:'gren',cd:[480,450,420,390],go:(f,L)=>{for(let i=0;i<2+L;i++){const s=lob(f,{speed:.4,r:.35,dmg:up(13,L),c:0xffd23d,safe:1,aoe:2.8});s.vx+=rnd(-.09,.09);s.vz+=rnd(-.09,.09)}}},
+  {ic:'wave',cd:[420,390,360,330],go:(f,L)=>{shake=.8;ring(f,{c:0xb6ff3d,speed:.5,max:6+L,dmg:up(14,L),kb:1.3,stun:20+8*L,y:f.y})}},
+  {ic:'nuke',cd:[1800,1560,1320],go:(f,L)=>nuke(f,L)}],
  volt:[
   {ic:'bolt',cd:[210,190,170,150],go:(f,L)=>fire(f,{speed:1.3,r:.3,dmg:up(12,L),c:0xfff27a,safe:1,chain:1+L})},
   {ic:'blink',cd:[360,320,280,240],go:(f,L)=>{aim(f,14);blink(f);f.vy=0;ring(f,{c:0xfff27a,speed:.5,max:3+L*.6,dmg:up(10,L),y:f.y})}},
   {ic:'stat',cd:[480,450,420,390],go:(f,L)=>{let n=0;for(const e of foes(f))if(Math.hypot(e.x-f.x,e.z-f.z)<7+L){zap({x:f.x,y:f.y+1.5,z:f.z},{x:e.x,y:e.y+1,z:e.z});hurt(e,up(14,L),f,.3,.2);n++}fxE(f.x,f.y+1.2,f.z,0xfff27a,18);sfx('zap')}},
   {ic:'storm',cd:[1500,1320,1140],go:(f,L)=>storm(f,30+20*(L-1))}]
 };
+function nuke(f,L){const d=aim(f,30),t=d.t,x=clamp(t?t.x:f.x+Math.sin(f.yaw)*10,-BOUND,BOUND),z=clamp(t?t.z:f.z+Math.cos(f.yaw)*10,-BOUND,BOUND),R=16+3*L,dmg=70+40*(L-1);
+ netEv('k',r2(x),r2(z),R);nukeVis(x,z,R);sfx('beam');
+ const o={x,z,own:f,team:f.team};addFx(new THREE.Group(),70,e=>{if(e.life==1){for(const t of foes(o)){const dd=Math.hypot(t.x-x,t.z-z);if(dd<R){if(hurt(t,dmg*(1-.5*dd/R),{x,z,own:f},1.6,.9))t.stun=Math.max(t.stun,50)}}}})}
+function nukeVis(x,z,R){
+ const warn=new THREE.Mesh(new THREE.RingGeometry(.92,1,64),new THREE.MeshBasicMaterial({color:0xff3b3b,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));warn.rotation.x=-Math.PI/2;warn.position.set(x,.2,z);warn.scale.setScalar(R);
+ const dot=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({color:0xff3b3b,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}));dot.rotation.x=-Math.PI/2;dot.position.set(x,.15,z);
+ addFx(warn,70,e=>{const k=1-e.life/e.max;warn.material.opacity=.5+.5*Math.sin(frame*.5);dot.scale.setScalar(R*k);if(e.life==69)scene.add(dot);if(e.life==1)scene.remove(dot)});
+ const bomb=new THREE.Mesh(SPH,bm(0x2a2a2a));bomb.scale.set(.6,1,.6);bomb.position.set(x,40,z);
+ addFx(bomb,70,e=>{bomb.position.y=.5+39.5*(e.life/e.max)**2;if(e.life==1)boom()});
+ function boom(){flashT=18;shake=2.2;sfx('boom');
+  const fb=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color:0xfff2a0,transparent:true,depthWrite:false}));fb.position.set(x,1,z);
+  addFx(fb,60,e=>{const k=1-e.life/e.max;fb.scale.setScalar(2+R*Math.min(1,k*3));fb.material.opacity=1-k;fb.material.color.setHSL(.12-.1*k,1,.7-.3*k)});
+  const cap=new THREE.Mesh(SPH,new THREE.MeshLambertMaterial({color:0xff7a2a,emissive:0xff5a00,transparent:true}));const stem=new THREE.Mesh(new THREE.CylinderGeometry(1,1.6,1,16),new THREE.MeshLambertMaterial({color:0xffa040,emissive:0xaa4000,transparent:true}));
+  cap.position.set(x,2,z);stem.position.set(x,1,z);
+  addFx(cap,160,e=>{const k=1-e.life/e.max,h=4+14*Math.min(1,k*2.2);cap.position.y=h;cap.scale.set(3+5*k,2+3*k,3+5*k);stem.scale.set(.7+.6*k,h,.7+.6*k);stem.position.y=h/2;cap.material.opacity=stem.material.opacity=Math.min(1,(e.life/e.max)*2);
+   cap.material.emissive.setHSL(.06,1,.35*(1-k));if(e.life==159)scene.add(stem);if(e.life==1)scene.remove(stem)});
+  const rg=new THREE.Mesh(new THREE.RingGeometry(.8,1,64),new THREE.MeshBasicMaterial({color:0xffe9a0,transparent:true,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.set(x,.3,z);
+  addFx(rg,50,e=>{const k=1-e.life/e.max;rg.scale.setScalar(1+R*1.4*k);rg.material.opacity=1-k});
+  for(let i=0;i<4;i++)emit(x+rnd(-3,3),1,z+rnd(-3,3),[0xffe066,0xff7a2a,0x444444,0xffffff][i],30,.55,.45,.004,50)}}
 function castSkill(f,i){const k=SK[f.def.id];if(!k)return;const L=f.sl[i];if(!L||f.scd[i]>0)return;const c=Math.round(k[i].cd[L-1]/(1+.1*UPG.charge));f.scd[i]=c;f.scm[i]=c;f.st=12;if(i==3){flashT=Math.max(flashT,5)}k[i].go(f,L)}
 
 /* ---------- fighter step ---------- */
@@ -800,14 +832,14 @@ function newGame(){
  state='play';
  try{stage.scrollIntoView({block:'start'})}catch(e){}
 }
-function startWave(){wave++;queue=[];const n=Math.min(3+wave*2,18);for(let i=0;i<n;i++){const r=Math.random();queue.push(wave>=3&&r<.3?'zapper':wave>=2&&r<.6?'wrecker':'brawler')}
- if(wave%3==0){queue.length=Math.ceil(n/2);queue.unshift('boss')}spawnT=90;banner(wave%3==0?`Wave ${wave}: boss fight!`:`Wave ${wave}`,120);sfx('wave')}
+function startWave(){wave++;const n=Math.min(1+Math.floor((wave-1)/2),5);queue=Array.from({length:n},()=>'boss');spawnT=60;vSpawn=0;banner(`Wave ${wave}`,120);sfx('wave')}
+let vSpawn=0;
 const SPAWNS=[];for(const s of[-30,-18,-6,6,18,30])SPAWNS.push([s,-42],[s,42],[-42,s],[42,s]);
 function spawn(t){const opts=SPAWNS.filter(([x,z])=>!colAt(x,z)&&!bunkAt(x,z,.1)&&heroes.every(h=>Math.hypot(x-h.x,z-h.z)>16));const [x,z]=opts[Math.random()*opts.length|0]||[0,40];
- if(t=='boss'){const v=VILLAINS[(wave/3-1)%3],k=1+.35*Math.floor((wave-1)/3);boss=mkF(v,'v','boss',x,z,{hp:Math.round(v.hp*k)});banner(`${v.name} is here!`,90)}
+ if(t=='boss'){const v=VILLAINS[(wave-1+vSpawn++)%VILLAINS.length],k=1+.2*(wave-1);boss=mkF(v,'v','boss',x,z,{hp:Math.round(v.hp*k)})}
  else mkF(MINIONS[t],'v','minion',x,z,{hp:MINIONS[t].hp+6*wave});emit(x,1,z,0xff5a5a,14,.2,.25)}
 function updWaves(){
- if(queue.length&&--spawnT<=0){const alive=fighters.filter(f=>f.team=='v'&&!f.dead).length;if(alive<5+Math.floor(wave/2))spawn(queue.shift());spawnT=50}
+ if(queue.length&&--spawnT<=0){const alive=fighters.filter(f=>f.team=='v'&&!f.dead).length;if(alive<5)spawn(queue.shift());spawnT=90}
  if(!queue.length&&!between&&!fighters.some(f=>f.team=='v'&&!f.dead)){const b=300;score+=b;points+=b;between=150;for(const h of heroes)gainXP(h,40);banner(`Wave ${wave} cleared!`,140)}
  if(between>0&&--between==0)openShop()}
 const UPS=[{k:'hp',name:'Tough suit',desc:'+25 max health and a full heal'},{k:'power',name:'Power hits',desc:'+15% damage on every attack'},{k:'charge',name:'Quick skills',desc:'Skills recharge 10% faster'}];
@@ -938,7 +970,7 @@ function applySnap(s){
  if(Array.isArray(s.E))for(const e of s.E){if(!Array.isArray(e)||!(e[0]>net.last))continue;net.last=e[0];const n=k=>+e[k]||0;
   switch(e[1]){case's':if(typeof e[2]=='string')sfx(e[2]);break;case'n':if(typeof e[2]=='string')banner(e[2].slice(0,60),clamp(n(3),20,240));break;
    case'z':zap({x:n(2),y:n(3),z:n(4)},{x:n(5),y:n(6),z:n(7)});break;case'e':emit(n(2),n(3),n(4),n(5)&0xffffff,clamp(n(6),1,30),.25,.25);break;
-   case'b':beamVis({ox:n(2),oy:n(3),oz:n(4),x:n(5),y:n(6),z:n(7)});break;case'r':ring({x:n(2),z:n(4),team:'x'},{vis:1,y:n(3),c:n(5)&0xffffff,max:clamp(n(6),2,30),speed:clamp(n(7),.05,1),fire:n(8)});break}}
+   case'k':nukeVis(n(2),n(3),clamp(n(4),5,40));break;case'b':beamVis({ox:n(2),oy:n(3),oz:n(4),x:n(5),y:n(6),z:n(7)});break;case'r':ring({x:n(2),z:n(4),team:'x'},{vis:1,y:n(3),c:n(5)&0xffffff,max:clamp(n(6),2,30),speed:clamp(n(7),.05,1),fire:n(8)});break}}
  if(s.ph=='over'&&Array.isArray(s.end)&&$('end').hidden){$('et').textContent=String(s.end[0]).slice(0,60);$('es').textContent=String(s.end[1]).slice(0,160)+' Waiting for Player 1 to start a rematch…';$('again').hidden=true;$('pick').textContent='Leave';$('end').hidden=false}
  else if(s.ph!='over'&&!$('end').hidden&&net.started&&performance.now()-net.seen<1000)$('end').hidden=true;
 }
@@ -1006,7 +1038,7 @@ function hud(){
  skHud(net&&net.role=='guest'?heroes[1]:heroes[0]);
  panel(heroes[0],'');if(heroes[1])panel(heroes[1],'2');
  $('wave').textContent=mode=='waves'?`Wave ${wave}`:'Duel';$('score').textContent=mode=='waves'?`Score ${score} · Points ${points}`:`${heroes.map(h=>h.def.name).join(' + ')} vs ${VILLAINS[vi].name}`;
- const b=boss&&!boss.dead?boss:null;$('bossbox').style.visibility=b?'visible':'hidden';
+ const b=boss&&!boss.dead?boss:fighters.find(f=>f.kind=='boss'&&!f.dead&&!f.clone)||null;$('bossbox').style.visibility=b?'visible':'hidden';
  if(b){$('bossbox').style.visibility='visible';$('bname').textContent=b.def.name;$('bhp').parentNode.hidden=false;$('bhp').style.width=pct(b.hp/b.max);$('bsub').textContent=''}
  else{$('bname').textContent='Enemies';$('bhp').parentNode.hidden=true;$('bsub').textContent=`${fighters.filter(f=>f.team=='v'&&!f.dead).length+queue.length} left this wave`}
  if(++miniT%4==1)drawMini()}
