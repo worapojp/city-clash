@@ -175,6 +175,7 @@ body.touch.fsok #full{display:grid;top:calc(114px + env(safe-area-inset-top));bo
   <div class="modes">
     <button class="mode" data-m="waves" aria-pressed="true"><b>Wave mode</b><span>Waves of villains, more each wave, upgrades between waves.</span></button>
     <button class="mode" data-m="duel" aria-pressed="false"><b>Duel</b><span>One on one against the villain you pick.</span></button>
+    <button class="mode" data-m="world" aria-pressed="false" hidden><b>World</b><span>One big world for up to 8 players. Villains never stop coming. Join any time.</span></button>
     <button class="mode" data-m="versus" aria-pressed="false" hidden><b>Hero vs hero</b><span>The two players fight each other. Best of 3 rounds.</span></button>
   </div>
   <div class="modes"><button class="mode pl" data-p="1" aria-pressed="true"><b>1 player</b><span>You against the villains.</span></button><button class="mode pl" data-p="2" aria-pressed="false"><b>2 players</b><span>Team up on one keyboard: WASD and the arrow keys.</span></button></div>
@@ -265,7 +266,7 @@ body.touch.fsok #full{display:grid;top:calc(114px + env(safe-area-inset-top));bo
    onPeers:(f,onErr)=>{subs.push(f);if(onErr)errs.push(onErr);setTimeout(()=>f({peers:peersArr(),joined:[],left:[],updated:[]}),0);return()=>{const i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}},
    leave:async()=>{left=true;for(const c of conns.values())try{c.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}},
    connected:()=>[...conns.values()].some(c=>c.open),emit:async()=>{},on:()=>()=>{}};
-  const wire=c=>{if(conns.size>=4){try{c.close()}catch(e){}return}conns.set(c.peer,c);
+  const wire=c=>{if(conns.size>=8){try{c.close()}catch(e){}return}conns.set(c.peer,c);
    c.on('open',()=>{fire([{peer:c.peer}],[]);try{c.send(pres)}catch(e){}});
    c.on('data',d=>{if(d&&typeof d=='object'){data.set(c.peer,d);fire([],[])}});
    c.on('close',()=>{if(conns.get(c.peer)===c){conns.delete(c.peer);data.delete(c.peer);fire([],[{peer:c.peer}])}});
@@ -738,9 +739,10 @@ function hurt(e,dmg,src,kb=.35,kup=.25){
  if(e.hp<=0){e.hp=0;die(e)}
  return true}
 function die(e){
- if(e.kind=='hero'){if(mode=='versus'){koFFA(e);return}if(players==1||!upH().some(h=>h!=e)){finish('ko');return}e.down=600;e.hp=0;e.model.g.visible=false;e.shadow.visible=false;e.hb.visible=false;emit(e.x,e.y+1,e.z,0xffffff,20,.25,.25);banner(`${e.pname} is down! Back in 10 seconds`,120);return}
+ if(e.kind=='hero'){if(mode=='versus'){koFFA(e);return}if(mode=='world'){e.down=180;e.hp=0;e.model.g.visible=false;e.shadow.visible=false;e.hb.visible=false;fxE(e.x,e.y+1,e.z,0xffffff,20);sfx('ko');return}if(players==1||!upH().some(h=>h!=e)){finish('ko');return}e.down=600;e.hp=0;e.model.g.visible=false;e.shadow.visible=false;e.hb.visible=false;emit(e.x,e.y+1,e.z,0xffffff,20,.25,.25);banner(`${e.pname} is down! Back in 10 seconds`,120);return}
  emit(e.x,e.y+1,e.z,e.clone?0xff9de2:0xffd76a,26,.3,.3);removeF(e);sfx('boom');
  if(e.clone)return;
+ if(mode=='world'){const k=e.lastBy?heroes.indexOf(e.lastBy):-1;if(k>=0)wins[k]=(wins[k]||0)+1}
  for(const h of heroes)gainXP(h,e.kind=='boss'?220:35);
  if(e.kind=='minion'){score+=e.def.pts;points+=e.def.pts;if(Math.random()<.32)drop(e.x,e.y+1,e.z)}
  if(e.kind=='boss'){if(mode=='duel'){finish('win');return}const b=500+100*wave;score+=b;points+=b;drop(e.x,e.y+1,e.z,Math.random()<.5?'heart':'star');boss=fighters.find(f=>f.kind=='boss'&&!f.dead&&!f.clone&&f!=e)||null;
@@ -978,7 +980,7 @@ const PU={shield:{c:0x6fb8ff,msg:'Shield! Blocks 3 hits'},speed:{c:0x4dff9a,msg:
 function drop(x,y,z,t){t=t||['shield','speed','rapid','heart','star'][Math.random()*5|0];const g=new THREE.Group(),m=new THREE.Mesh(t=='heart'?SPH:t=='speed'?CONE:t=='shield'?HEXG:OCT,new THREE.MeshBasicMaterial({color:PU[t].c}));
  m.scale.setScalar(t=='shield'?.5:.4);if(t=='shield')m.rotation.x=Math.PI/2;g.add(m);const rg=new THREE.Mesh(new THREE.TorusGeometry(.6,.05,6,24),new THREE.MeshBasicMaterial({color:0xffffff}));rg.rotation.x=Math.PI/2;g.add(rg);g.position.set(x,y,z);scene.add(g);pickups.push({x,y,z,t,g,m,life:1200,vy:0})}
 function updPickups(){
- if((mode=='duel'||mode=='versus')&&++skyT%660==0)drop(rnd(-12,12),24,rnd(-12,12),Math.random()<.5?'heart':'star');
+ if((mode=='duel'||mode=='versus'||mode=='world')&&++skyT%660==0)drop(rnd(-12,12),24,rnd(-12,12),Math.random()<.5?'heart':'star');
  for(const u of pickups){u.life--;const rest=supportAt(u.x,u.z,.1,u.y)+.8;u.vy=Math.max(u.vy-.008,-.3);u.y=Math.max(rest,u.y+u.vy);u.g.position.set(u.x,u.y+Math.sin(frame*.1)*.15,u.z);u.m.rotation.y+=.05;u.g.visible=u.life>180||frame%10<6;
   for(const hero of upH())if(u.life>0&&Math.hypot(hero.x-u.x,hero.z-u.z)<hero.r+.9&&Math.abs(hero.y+1-u.y)<2){u.life=0;sfx('pick');emit(u.x,u.y,u.z,PU[u.t].c,16,.2,.18,0,24);
    if(u.t=='heart')hero.hp=Math.min(hero.max,hero.hp+35);else if(u.t=='star'){if(hero.scd)hero.scd.fill(0)}else if(u.t=='shield')hero.shieldHits=3;else if(u.t=='speed')hero.speedT=600;else hero.rapidT=480}
@@ -1028,11 +1030,11 @@ function newGame(){
  clearWorld();buildCity();for(const k in UPG)UPG[k]=0;
  if(mode=='versus'){const on=net&&net.role=='host';heroes=[mkF(HEROES[hi],'h','hero',-8,0,{pcol:PC[0],pname:'Player 1',keys:on?K1:KA})];heroes[0].yaw=Math.PI/2;if(!on){heroes.push(mkF(HEROES[hi2],'h2','hero',8,0,{pcol:PC[1],pname:'Player 2',keys:KB}));heroes[1].yaw=-Math.PI/2}}else
  {const on=net&&net.role=='host';heroes=[mkF(HEROES[hi],'h','hero',players==2?-2:0,-10,{pcol:PC[0],pname:players==2?'Player 1':'You',keys:players==2&&!on?KA:K1})];if(players==2&&!on)heroes.push(mkF(HEROES[hi2],'h','hero',2,-10,{pcol:PC[1],pname:'Player 2',keys:KB}))}
- if(net&&net.role=='host')for(const g of net.guests)addRemote(g);if(mode!='versus')heroes.forEach(h=>h.yaw=0);hero=heroes[0];camYaw=0;wins=[0,0,0,0];round=1;roundT=0;stage.classList.toggle('vs',mode=='versus');
+ if(net&&net.role=='host')for(const g of net.guests)addRemote(g);if(mode!='versus')heroes.forEach(h=>h.yaw=0);hero=heroes[0];camYaw=0;wins=[0,0,0,0,0,0,0,0];round=1;roundT=0;worldT=0;stage.classList.toggle('vs',mode=='versus'||mode=='world');
  $('panel2').hidden=players!=2;$('p1lab').textContent=players==2?'Player 1':'Hero';$('tip').hidden=players==2;$('tip2').hidden=players!=2;boss=null;score=0;points=0;wave=0;queue=[];between=0;skyT=0;
  for(const k in keys)keys[k]=false;
  $('menu').hidden=true;stage.hidden=false;hintRot();['end','shop','pause'].forEach(i=>$(i).hidden=true);resize();
- if(mode=='versus')banner('Fight!',90);else if(mode=='duel'){boss=mkF(VILLAINS[vi],'v','boss',0,10);boss.yaw=Math.PI;banner('Fight!',90)}else startWave();
+ if(mode=='versus'||mode=='world'){banner('Fight!',90);if(mode=='world')wave=1}else if(mode=='duel'){boss=mkF(VILLAINS[vi],'v','boss',0,10);boss.yaw=Math.PI;banner('Fight!',90)}else startWave();
  state='play';
  try{stage.scrollIntoView({block:'start'})}catch(e){}
 }
@@ -1042,6 +1044,8 @@ const SPAWNS=[];for(const s of[-30,-18,-6,6,18,30])SPAWNS.push([s,-42],[s,42],[-
 function spawn(t){const opts=SPAWNS.filter(([x,z])=>!colAt(x,z)&&!bunkAt(x,z,.1)&&heroes.every(h=>Math.hypot(x-h.x,z-h.z)>16));const [x,z]=opts[Math.random()*opts.length|0]||[0,40];
  if(t=='boss'){const v=VILLAINS[(wave-1+vSpawn++)%VILLAINS.length],k=1+.2*(wave-1);boss=mkF(v,'v','boss',x,z,{hp:Math.round(v.hp*k)})}
  else mkF(MINIONS[t],'v','minion',x,z,{hp:MINIONS[t].hp+6*wave});emit(x,1,z,0xff5a5a,14,.2,.25)}
+function updWorld(){worldT++;wave=Math.min(1+Math.floor(worldT/2700),12);
+ if(++spawnT>=150){spawnT=0;const alive=fighters.filter(f=>f.team=='v'&&!f.dead&&!f.clone).length;if(alive<Math.min(2+heroes.length,10)){vSpawn=Math.random()*VILLAINS.length|0;spawn('boss')}}}
 function updWaves(){
  if(queue.length&&--spawnT<=0){const alive=fighters.filter(f=>f.team=='v'&&!f.dead).length;if(alive<6)spawn(queue.shift());spawnT=90}
  if(!queue.length&&!between&&!fighters.some(f=>f.team=='v'&&!f.dead)){const b=300;score+=b;points+=b;between=150;for(const h of heroes)gainXP(h,40);banner(`Wave ${wave} cleared!`,140)}
@@ -1056,9 +1060,9 @@ function buy(k){const u=UPS.find(x=>x.k==k),lv=UPG[k]||0,cost=u.flat||250*(lv+1)
  else{UPG[k]=lv+1;if(k=='hp')for(const h of heroes){h.max+=25;h.hp=h.max}}renderShop()}
 $('next').onclick=()=>{$('shop').hidden=true;for(const h of heroes){if(h.down)revive(h);h.hp=Math.min(h.max,h.hp+h.max*.3)}state='play';startWave()};
 function finish(r){if(state!='play')return;result=r;state='ko';endT=110;sfx('ko');shake=1;banner(r=='win'||r[0]=='p'?'K.O.!':r=='ko'?'K.O.':'The city fell!',200)}
-let wins=[0,0,0,0],round=1,roundT=0;
-const PC=[0xf2b84b,0x6fd8ff,0xff6fb5,0x7dff6a],PCS=['#ffd27a','#6fd8ff','#ff8fc8','#8dff7a'],VSP=[[-8,0],[8,0],[0,-8],[0,8]];
-function addRemote(g){const i=heroes.length;if(i>=4)return null;const vs=mode=='versus',[x,z]=vs?VSP[i]:[(i-1.5)*2.5,-10];
+let wins=[0,0,0,0,0,0,0,0],round=1,roundT=0,worldT=0;
+const PC=[0xf2b84b,0x6fd8ff,0xff6fb5,0x7dff6a,0xb48cff,0xff9a3d,0x4dfff0,0xffffff],PCS=['#ffd27a','#6fd8ff','#ff8fc8','#8dff7a','#c4a4ff','#ffae63','#6dfff2','#ffffff'],VSP=[[-8,0],[8,0],[0,-8],[0,8]];
+function addRemote(g){const i=heroes.length;if(i>=(mode=='world'?8:4))return null;const vs=mode=='versus',[x,z]=vs?VSP[i]:mode=='world'?[(upH()[0]||{x:0}).x+rnd(-3,3),(upH()[0]||{z:-10}).z+rnd(-3,3)]:[(i-1.5)*2.5,-10];
  const h=mkF(HEROES[g.hero]||HEROES[0],vs&&i?'h'+(i+1):'h','hero',x,z,{pcol:PC[i],pname:'Player '+(i+1),keys:KB,remote:g.peer});h.yaw=vs?Math.atan2(-x,-z):0;heroes.push(h);emit(x,1,z,PC[i],20,.25,.25);return h}
 function koFFA(e){const k=e.lastBy&&e.lastBy!=e?heroes.indexOf(e.lastBy):-1;if(k>=0){wins[k]=(wins[k]||0)+1;gainXP(e.lastBy,120)}gainXP(e,50);
  e.down=180;e.hp=0;e.model.g.visible=false;e.shadow.visible=false;e.hb.visible=false;fxE(e.x,e.y+1,e.z,0xffffff,24);sfx('ko');shake=1}
@@ -1084,11 +1088,11 @@ document.addEventListener('fullscreenchange',()=>setTimeout(resize,50));
 function toMenu(){if(guestCode){guestCode=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}document.querySelectorAll('#menu .modes,#best').forEach(e=>e.hidden=false);$('h1t').textContent='Choose your hero';$('llink').parentNode.hidden=false;syncMenu()}leaveNet();state='menu';clearWorld();heroes=[];stage.hidden=true;$('lobby').hidden=true;$('menu').hidden=false;$('again').hidden=false;$('pick').textContent='Change hero';showBest()}
 let where='same';
 function syncMenu(){document.querySelectorAll('.mode[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m==mode));$('vpick').hidden=mode!='duel';
- document.querySelector('.mode[data-m=versus]').hidden=players!=2;$('where').hidden=players!=2;{const wb=document.querySelector('.mode[data-m=waves]');wb.querySelector('b').textContent=players==2?'Team mode':'Wave mode';wb.querySelector('span').textContent=players==2?'Both players fight the villain waves together.':'Waves of villains, more each wave, upgrades between waves.'}document.querySelectorAll('.wh').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w==where));
- $('p2pick').hidden=!(players==2&&where!='online');$('go').textContent=players==2&&where=='online'?'Invite Player 2':'Play!';$('joinf').hidden=!(players==2&&where=='online')||!!guestCode}
+ document.querySelector('.mode[data-m=versus]').hidden=players!=2;document.querySelector('.mode[data-m=world]').hidden=players!=2;$('where').hidden=players!=2;{const wb=document.querySelector('.mode[data-m=waves]');wb.querySelector('b').textContent=players==2?'Team mode':'Wave mode';wb.querySelector('span').textContent=players==2?'Both players fight the villain waves together.':'Waves of villains, more each wave, upgrades between waves.'}document.querySelectorAll('.wh').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w==where));
+ $('p2pick').hidden=!(players==2&&where!='online');$('go').textContent=players==2&&where=='online'?(mode=='world'?'Open world':'Invite Player 2'):'Play!';$('joinf').hidden=!(players==2&&where=='online')||!!guestCode}
 document.querySelectorAll('.mode[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;syncMenu()});
 document.querySelectorAll('.wh').forEach(b=>b.onclick=()=>{where=b.dataset.w;syncMenu()});
-document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{players=+b.dataset.p;if(players==1&&mode=='versus')mode='waves';if(players==2)mode='versus';document.querySelectorAll('.pl').forEach(x=>x.setAttribute('aria-pressed',x==b));$('h1t').textContent=players==2?'Player 1 hero':'Choose your hero';syncMenu()});
+document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{players=+b.dataset.p;if(players==1&&(mode=='versus'||mode=='world'))mode='waves';if(players==2)mode='versus';document.querySelectorAll('.pl').forEach(x=>x.setAttribute('aria-pressed',x==b));$('h1t').textContent=players==2?'Player 1 hero':'Choose your hero';syncMenu()});
 function revive(h){if(mode=='versus'){let best=VSP[0],bd=-1;for(const [x,z] of [[-10,-10],[10,-10],[-10,10],[10,10],[0,-14],[0,14],[-14,0],[14,0]]){const d=Math.min(...upH().map(o=>Math.hypot(o.x-x,o.z-z)),99);if(d>bd){bd=d;best=[x,z]}}
   h.down=0;h.hp=h.max;h.x=best[0];h.z=best[1];h.y=0;h.vy=0;h.inv=120;h.stun=0;h.lastBy=null;h.model.g.visible=true;h.shadow.visible=true;h.hb.visible=true;fxE(h.x,h.y+1,h.z,h.pcol||0x9ff7ff,20);return}
  const o=upH().find(x=>x!=h)||h;h.down=0;h.hp=h.max*.5;h.x=o.x+1;h.z=o.z;h.y=o.y+2;h.vy=0;h.inv=120;h.model.g.visible=true;h.shadow.visible=true;emit(h.x,h.y+1,h.z,0x9ff7ff,20,.2,.2);banner(`${h.pname} is back!`,70)}
@@ -1124,7 +1128,7 @@ async function hostOnline(){
  if($('lobby').hidden){try{g.leave()}catch(e){}return}
  net={role:'host',g,code,guests:[],sent:0,lastIn:Date.now()};g.presence({role:'host',hero:hi}).catch(()=>{});lstat('Waiting for Player 2 to join…');
  g.onPeers(ch=>{if(!net||net.g!==g)return;
-  for(const p of ch.peers){if(p.isMe||!p.presence||p.presence.role!='guest'||net.guests.some(x=>x.peer==p.peer)||net.guests.length>=3)continue;
+  for(const p of ch.peers){if(p.isMe||!p.presence||p.presence.role!='guest'||net.guests.some(x=>x.peer==p.peer)||net.guests.length>=(mode=='world'?7:3))continue;
    const gg={peer:p.peer,hero:clamp(p.presence.hero|0,0,HEROES.length-1)};net.guests.push(gg);hi2=gg.hero;
    if(!$('lobby').hidden){$('lobby').hidden=true;players=2;newGame()}else if(heroes.length&&state!='menu')addRemote(gg);sfx('pick')}
   for(const p of ch.left){const k=net.guests.findIndex(x=>x.peer==p.peer);if(k<0)continue;net.guests.splice(k,1);const h=heroes.find(h=>h.remote==p.peer);if(h){const hi_=heroes.indexOf(h);removeF(h);heroes.splice(hi_,1);wins.splice(hi_,1);wins.push(0)}}
@@ -1179,12 +1183,12 @@ function applyFoes(V){const seen=new Set();
 function applySnap(s){
  if(Array.isArray(s.H)){
   if(s.sd&&s.sd!==citySeed)buildCity(s.sd);
-  const md=['waves','duel','versus'].includes(s.md)?s.md:'versus';if(md!=mode){mode=md;stage.classList.toggle('vs',mode=='versus')}
+  const md=['waves','duel','versus','world'].includes(s.md)?s.md:'versus';if(md!=mode){mode=md;stage.classList.toggle('vs',mode=='versus'||mode=='world')}
   const ids=md+':'+s.H.map(a=>a[0]+'/'+String(a[25]||'').slice(0,64)).join();
   if(net.hids!=ids){net.hids=ids;for(const h of heroes)removeF(h);fighters=fighters.filter(f=>f.kind!='hero');heroes=s.H.map((a,i)=>{const d=HEROES[clamp(a[0]|0,0,HEROES.length-1)];const h=mkF(d,i&&md=='versus'?'h'+(i+1):'h','hero',+a[1]||0,+a[3]||0,{pcol:PC[i]||PC[0],pname:'Player '+(i+1)});h.owner=String(a[25]||'');return h});hero=heroes[0]}
   s.H.forEach((a,i)=>{const h=heroes[i];if(!h)return;const n=k=>+a[k]||0;h.tx=n(1);h.ty=n(2);h.tz=n(3);h.tyaw=n(4);h.hp=n(5);h.max=n(6)||h.max;h.en=n(7);h.surge=n(8);h.boost=n(9)?2:0;h.shieldHits=n(10);h.pt=n(11);h.st=n(12);h.ground=!!n(13);h.vx=n(14);h.vz=n(15);h.flash=Math.max(h.flash,n(16));h.shieldUp=!!n(17);h.dash=n(18);h.lvl=clamp(n(19)|0,1,10);h.xpF=clamp(n(20),0,1);h.pts=clamp(n(21)|0,0,9);if(Array.isArray(a[22]))h.sl=a[22].slice(0,4).map(v=>clamp(v|0,0,4));h.scdF=Array.isArray(a[23])?a[23].slice(0,4).map(v=>clamp(+v||0,0,1)):[0,0,0,0];const dn=!!n(24);if(dn!=!!h.down){h.down=dn?1:0;h.model.g.visible=!dn;h.shadow.visible=!dn;h.hb.visible=!dn}})}
  if(Array.isArray(s.V))applyFoes(s.V);
- if(Array.isArray(s.w))wins=[0,1,2,3].map(k=>+s.w[k]||0);
+ if(Array.isArray(s.w))wins=[0,1,2,3,4,5,6,7].map(k=>+s.w[k]||0);
  const S=Array.isArray(s.S)?s.S:[];
  S.forEach((a,i)=>{const k=a[0]|0,c=(+a[5]||0xffffff)&0xffffff,r=clamp(+a[4]||.3,.1,3);let g=gshots[i];if(!g||g.k!=k||g.c!=c){if(g)scene.remove(g.m);let m;if(k){m=new THREE.Group();for(let j=0;j<7;j++){const t=new THREE.Mesh(new THREE.TorusGeometry(.5+j*.32,.09,6,20),new THREE.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.55}));t.rotation.x=Math.PI/2;t.position.y=j*.7;m.add(t)}}else{m=new THREE.Mesh(SPH,bm(c));m.scale.setScalar(r*1.35);const halo=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.3,depthWrite:false}));halo.scale.setScalar(2.1);m.add(halo)}scene.add(m);g=gshots[i]={k,c,m}}
   g.m.position.set(+a[1]||0,+a[2]||0,+a[3]||0);if(k)g.m.rotation.y+=.3});
@@ -1211,7 +1215,7 @@ function tick(){
   if(state=='play'&&!net&&upH().length==2){const [a,b]=heroes,dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d>24){const k=(d-24)/d/2;a.x+=dx*k;a.z+=dz*k;b.x-=dx*k;b.z-=dz*k}}
   for(const f of fighters.slice())if(f.team=='v'&&!f.dead)step(f,brain(f));
   fighters=fighters.filter(f=>!f.dead||f.kind=='hero');
-  updShots();updPickups();if(mode=='waves')updWaves();
+  updShots();updPickups();if(mode=='waves')updWaves();else if(mode=='world')updWorld();
  }else if(state=='ko'){if(--endT<=0)showEnd()}
  updParts();updFx();
  if(shake>0)shake*=.88;if(shake<.02)shake=0;if(flashT>0)flashT--;
@@ -1259,10 +1263,10 @@ function skHud(h){if(!h||!h.sl)return;const k=SK[h.def.id];if(!k)return;const bo
  lb.style.setProperty('--x',(h.xpF!=null?h.xpF:h.lvl>=10?1:h.xp/need(h.lvl)).toFixed(3));lb.classList.toggle('canup',h.pts>0)}
 function hud(){
  if(!heroes.length)return;
- if(mode=='versus'){const key=heroes.map((h,k)=>k+':'+(wins[k]||0)).join(),el=$('pips');if(el.dataset.k!=key){el.dataset.k=key;el.innerHTML=heroes.map((h,k)=>`<span style="color:${PCS[k]||'#fff'}"><i class="on"></i><b>${wins[k]|0}</b></span>`).join('')}}
+ if(mode=='versus'||mode=='world'){const key=heroes.map((h,k)=>k+':'+(wins[k]||0)).join(),el=$('pips');if(el.dataset.k!=key){el.dataset.k=key;el.innerHTML=heroes.map((h,k)=>`<span style="color:${PCS[k]||'#fff'}"><i class="on"></i><b>${wins[k]|0}</b></span>`).join('')}}
  skHud(myHero());
  panel(heroes[0],'');if(heroes[1])panel(heroes[1],'2');
- $('wave').textContent=mode=='waves'?`Wave ${wave}`:'Duel';$('score').textContent=mode=='waves'?`Score ${score} · Points ${points}`:`${heroes.map(h=>h.def.name).join(' + ')} vs ${VILLAINS[vi].name}`;
+ $('wave').textContent=mode=='waves'?`Wave ${wave}`:mode=='world'?'World':'Duel';$('score').textContent=mode=='world'?'':mode=='waves'?`Score ${score} · Points ${points}`:`${heroes.map(h=>h.def.name).join(' + ')} vs ${VILLAINS[vi].name}`;
  const b=boss&&!boss.dead?boss:fighters.find(f=>f.kind=='boss'&&!f.dead&&!f.clone)||null;$('bossbox').style.visibility=b?'visible':'hidden';
  if(b){$('bossbox').style.visibility='visible';$('bname').textContent=b.def.name;$('bhp').parentNode.hidden=false;$('bhp').style.width=pct(b.hp/b.max);$('bsub').textContent=''}
  else{$('bname').textContent='Enemies';$('bhp').parentNode.hidden=true;$('bsub').textContent=`${fighters.filter(f=>f.team=='v'&&!f.dead).length+queue.length} left this wave`}
