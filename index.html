@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>City Clash 3D</title>
-<meta name="claude:search" content="City Clash 3D is a third-person superhero brawler set in a blocky 3D city at night. Play alone or with a friend on one keyboard. Pick from eight heroes, run around the streets and rooftops, hide behind bunker walls, and fight waves of villains. Every hero has three skills and an ultimate, levels up during the fight, and picks a skill to upgrade at each level. Earn points for upgrades between waves and chase a saved high score.">
+<meta name="claude:search" content="City Clash 3D is a third-person superhero brawler set in a blocky 3D city at night. Play alone or with a friend on one keyboard. Pick from fifteen heroes, run around the streets and rooftops, hide behind bunker walls, and fight waves of villains. Every hero has three skills and an ultimate, levels up during the fight, and picks a skill to upgrade at each level. Earn points for upgrades between waves and chase a saved high score.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -525,7 +525,47 @@ const HEROES=[
  look:{suit:0x1c1f26,limb:0x121418,glove:0x2a2d36,boot:0x121418,skin:0xe0b090,extra:(r)=>{
   part(SPH,M(0x1c1f26),.25,.24,.25,0,2.08,0,r);part(BOX,M(0xe0b090),.3,.08,.05,0,2.08,.22,r);part(BOX,M(0x101010),.2,.03,.06,0,2.09,.25,r);
   const sc=[0,1,2].map(i=>part(BOX,M(0xd02030),.12,.08,.28,.0,1.95-i*.04,-.3-i*.26,r));part(BOX,M(0x555a66),.04,.04,.8,-.15,1.5,-.25,r).rotation.z=.8;
-  return()=>sc.forEach((s,i)=>{s.position.x=Math.sin(frame*.25+i)*.06*i})}}}
+  return()=>sc.forEach((s,i)=>{s.position.x=Math.sin(frame*.25+i)*.06*i})}}},
+{id:'titan',name:'Titan',tag:'Mech. Huge and tough with a machine gun. Ultimate: a giant laser cannon.',hp:185,spd:.15,jump:.4,pdmg:16,reach:1.1,pcd:24,cost:0,
+ shot:f=>fire(f,{speed:1.15,r:.24,dmg:7,c:0xffb020,safe:1}),sup:f=>{},
+ look:{suit:0x6a7480,limb:0x3a4048,glove:0xffb020,gloveE:0x604000,boot:0x2a2e34,skin:0x8a94a0,head:'box',scale:1.22,bulk:1.4,extra:(r)=>{
+  part(BOX,new THREE.MeshBasicMaterial({color:0x6ff0ff}),.34,.08,.04,0,2.06,.24,r);part(BOX,M(0x4a525c),.3,.3,.5,.42,1.85,0,r);part(BOX,M(0x4a525c),.3,.3,.5,-.42,1.85,0,r);
+  part(CYL,M(0x222222),.07,.4,.07,.42,1.85,.35,r).rotation.x=Math.PI/2;part(CYL,M(0x222222),.07,.4,.07,-.42,1.85,.35,r).rotation.x=Math.PI/2;part(BOX,M(0xffb020,0x604000),.16,.16,.05,0,1.5,.22,r);return null}}},
+{id:'flint',name:'Flint',tag:'Pirate. Pistol shots and a cutlass. Ultimate: a cannon barrage from the sky.',hp:130,spd:.18,jump:.42,pdmg:14,reach:1.3,cost:0,
+ shot:f=>fire(f,{speed:1.2,r:.26,dmg:11,c:0xe8e0c8,safe:1}),sup:f=>{},
+ look:{suit:0x7a1c1c,limb:0x2a2018,glove:0x3a2a1a,boot:0x1a1a1a,skin:0xd9a07a,extra:(r)=>{
+  part(BOX,M(0x151515),.56,.1,.4,0,2.3,0,r);part(BOX,M(0x151515),.32,.2,.3,0,2.42,0,r);part(BOX,M(0xffffff),.08,.08,.02,0,2.42,.16,r);
+  part(BOX,M(0x111111),.12,.1,.04,.1,2.08,.22,r);part(BOX,M(0x111111),.4,.02,.02,0,2.12,.21,r);part(BOX,M(0xffd23d,0x806000),.5,.06,.3,0,1.2,0,r);
+  const cl=part(BOX,M(0xd8dde4,0x303540),.05,.07,.9,.3,1.15,.25,r);return f=>{cl.rotation.x=f&&f.pt>4?-1.1:0}}}},
+{id:'hawk',name:'Hawk',tag:'Sniper. Long-range rifle that hits hard. Ultimate: Deadeye shots that never miss.',hp:100,spd:.19,jump:.42,pdmg:9,reach:.9,pcd:22,cost:0,
+ shot:f=>fire(f,{speed:2.2,r:.2,dmg:14,c:0xfff6c8,safe:1,life:60}),sup:f=>{},
+ look:{suit:0x4a5a3a,limb:0x2e3a26,glove:0x2a2a2a,boot:0x2a2a2a,skin:0xc98b5a,extra:(r)=>{
+  part(SPH,M(0x3a4a2e),.25,.16,.25,0,2.16,0,r);part(BOX,M(0x111111),.42,.09,.08,0,2.06,.2,r);part(BOX,new THREE.MeshBasicMaterial({color:0xff3030}),.1,.06,.03,.1,2.06,.25,r);
+  const rf=part(BOX,M(0x222222),.06,.08,1.4,-.22,1.5,-.3,r);rf.rotation.z=.6;part(BOX,M(0x333333),.08,.1,.3,-.22,1.62,-.1,r).rotation.z=.6;return null}}},
+{id:'rook',name:'Rook',tag:'Machine gunner. Sprays fast bullets. Ultimate: a spinning minigun storm.',hp:130,spd:.17,jump:.42,pdmg:10,reach:.9,cost:0,scd:9,
+ shot:f=>fire(f,{speed:1.2,r:.2,dmg:6,c:0xffd060,safe:1}),sup:f=>{},
+ look:{suit:0x5a4a3a,limb:0x2e2620,glove:0x1a1a1a,boot:0x1a1a1a,skin:0xa8714a,bulk:1.15,extra:(r)=>{
+  part(BOX,M(0x2a2a2a),.46,.1,.46,0,2.24,0,r);part(BOX,M(0xc8b060),.5,.08,.06,0,1.75,.2,r).rotation.z=.6;
+  const g=new THREE.Group();g.position.set(.3,1.25,.35);r.add(g);part(CYL,M(0x333333),.12,.8,.12,0,0,0,g).rotation.x=Math.PI/2;part(BOX,M(0x444444),.22,.22,.3,0,0,-.35,g);
+  return f=>{g.rotation.z+=f&&f.st>0?.6:.02}}}},
+{id:'blitz',name:'Blitz',tag:'Super-fast runner. Lightning-quick punches. Ultimate: a rush that zips between villains.',hp:100,spd:.25,jump:.45,pdmg:9,reach:1,pcd:11,cost:0,
+ shot:null,sup:f=>{},
+ look:{suit:0x14b8a6,limb:0xeaf8f6,glove:0xffffff,boot:0x14b8a6,skin:0xc98b5a,extra:(r)=>{
+  part(SPH,M(0xeaf8f6),.25,.2,.25,0,2.12,-.03,r);part(BOX,M(0x0a5a52),.44,.08,.1,0,2.07,.19,r);
+  const st=[0,1,2].map(i=>part(BOX,new THREE.MeshBasicMaterial({color:0x7dfff0}),.06,.3,.03,-.15+i*.15,1.45,.21,r));
+  return f=>{const sp=f&&Math.hypot(f.vx||0,f.vz||0)||0;st.forEach((m,i)=>m.scale.y=.6+Math.min(1.4,sp*6)+Math.sin(frame*.5+i)*.2)}}}},
+{id:'rumble',name:'Rumble',tag:'Tank. Very tough, fires cannon shells. Ultimate: an artillery strike on every villain.',hp:200,spd:.14,jump:.38,pdmg:16,reach:1.1,pcd:26,cost:0,scd:30,
+ shot:f=>fire(f,{speed:.9,r:.4,dmg:14,c:0x9aa060,safe:1,aoe:2}),sup:f=>{},
+ look:{suit:0x5a6a3a,limb:0x3a4428,glove:0x2a2a2a,boot:0x1a1a1a,skin:0x5a6a3a,head:'box',scale:1.2,bulk:1.5,extra:(r)=>{
+  part(BOX,M(0x4a5a2e),.6,.24,.6,0,2.3,0,r);part(CYL,M(0x2a2a2a),.08,.7,.08,0,2.3,.5,r).rotation.x=Math.PI/2;part(BOX,M(0x1a1a1a),.36,.07,.04,0,2.06,.24,r);
+  part(BOX,M(0x222222),.2,.5,.9,.42,.3,0,r);part(BOX,M(0x222222),.2,.5,.9,-.42,.3,0,r);part(BOX,M(0xffffff),.14,.14,.02,0,1.5,.25,r);return null}}},
+{id:'skye',name:'Skye',tag:'Jet pilot with a jetpack and twin blasters. Ultimate: an air strike that bombs a whole line.',hp:105,spd:.2,jump:.45,pdmg:9,reach:.9,cost:0,scd:16,
+ shot:f=>fire(f,{speed:1.4,r:.22,dmg:8,c:0x6fd8ff,safe:1}),sup:f=>{},
+ look:{suit:0x2f5fa8,limb:0xe8eef5,glove:0xe8eef5,boot:0x2f5fa8,skin:0xe0b090,extra:(r)=>{
+  part(SPH,M(0xe8eef5),.27,.22,.27,0,2.12,0,r);part(BOX,new THREE.MeshBasicMaterial({color:0xffb020}),.4,.1,.08,0,2.08,.2,r);
+  part(BOX,M(0x8a94a0),.36,.5,.22,0,1.5,-.3,r);part(BOX,M(0xc0c8d0),1.3,.06,.3,0,1.6,-.35,r);
+  const fl=[-.1,.1].map(x=>part(CONE,new THREE.MeshBasicMaterial({color:0xff8a2a}),.09,.35,.09,x,1.08,-.32,r));fl.forEach(m=>m.rotation.x=Math.PI);
+  return()=>fl.forEach((m,i)=>m.scale.y=.3+Math.abs(Math.sin(frame*.4+i))*.3)}}}
 ];
 const VILLAINS=[
 {id:'grimgear',name:'Grimgear',tag:'Heavy brawler with green bolts. Super: a quake that crushes buildings.',hp:170,spd:.13,jump:.4,pdmg:10,reach:1.1,cost:25,range:2,rate:.012,
@@ -546,7 +586,41 @@ const VILLAINS=[
  look:{suit:0xa5582b,limb:0x4a3324,glove:0x555555,skin:0x6b6b6b,head:'box',scale:1.28,bulk:1.35,extra:(r,p)=>{
   part(BOX,M(0x3a3a3a),.46,.14,.46,0,1.86,.02,r);part(BOX,new THREE.MeshBasicMaterial({color:0xff4a3d}),.1,.08,.04,.1,2.1,.23,r);
   const arm=p.arms[1],ball=part(SPH,M(0x3a3a3a),.32,.32,.32,0,-1.35,.1,arm),chain=part(CYL,M(0x999999),.03,.55,.03,0,-1,.05,arm);
-  return f=>{const ex=f.pt>3||f.spin>0?2.1:1.35;ball.position.y=-ex;chain.scale.y=ex-.75;chain.position.y=-(.72+ex)/2;ball.visible=chain.visible=!f.ballOut}}}}
+  return f=>{const ex=f.pt>3||f.spin>0?2.1:1.35;ball.position.y=-ex;chain.scale.y=ex-.75;chain.position.y=-(.72+ex)/2;ball.visible=chain.visible=!f.ballOut}}}},
+{id:'frostbite',name:'Frostbite',tag:'Ice witch. Freezing shards. Super: a frost wave that freezes heroes.',hp:140,spd:.15,jump:.42,pdmg:9,reach:1,cost:20,range:13,rate:.03,
+ shot:f=>fire(f,{speed:.6,r:.32,dmg:9,c:0x9fe8ff}),
+ sup:f=>ring(f,{c:0x9fe8ff,speed:.35,max:12,dmg:12,stun:70,y:f.y}),
+ look:{suit:0x3a7fb0,limb:0xdff6ff,glove:0x9fe8ff,gloveE:0x205070,skin:0xbfe4f2,scale:1.08,extra:(r)=>{
+  [-.14,0,.14].forEach((x,i)=>{const c=part(CONE,new THREE.MeshBasicMaterial({color:0xbff4ff}),.07,.4+i%2*.15,.07,x,2.35,0,r)});part(BOX,new THREE.MeshBasicMaterial({color:0x6ff0ff}),.3,.05,.04,0,2.06,.23,r);
+  const cape=part(BOX,M(0xdff6ff),.6,1.1,.05,0,1.2,-.24,r);return()=>{cape.rotation.x=.12+Math.sin(frame*.1)*.06}}}},
+{id:'magmor',name:'Magmor',tag:'Lava giant. Lobs exploding magma. Super: a huge ring of fire.',hp:200,spd:.11,jump:.36,pdmg:13,reach:1.2,pcd:28,cost:28,range:10,rate:.02,
+ shot:f=>lob(f,{speed:.35,r:.45,dmg:11,c:0xff5a1a,aoe:2.6}),
+ sup:f=>ring(f,{c:0xff4a1a,speed:.3,max:15,dmg:18,y:f.y,fire:1}),
+ look:{suit:0x3a2420,limb:0x2a1a18,glove:0xff6a1a,gloveE:0xaa3000,skin:0x2a1a18,head:'box',scale:1.4,bulk:1.5,extra:(r)=>{
+  const lv=new THREE.MeshBasicMaterial({color:0xff6a1a});[[.2,1.6],[-.15,1.3],[.05,1.9],[-.2,1.75]].forEach(([x,y])=>part(BOX,lv,.12,.05,.02,x,y,.23,r));part(BOX,lv,.32,.07,.04,0,2.06,.23,r);
+  return()=>{lv.color.setHSL(.05,1,.5+.1*Math.sin(frame*.1))}}}},
+{id:'sparx',name:'Sparx',tag:'Electric speedster. Chain lightning. Super: a lightning storm.',hp:120,spd:.19,jump:.45,pdmg:8,reach:.9,cost:18,range:12,rate:.035,
+ shot:f=>fire(f,{speed:1,r:.26,dmg:8,c:0xc89bff,chain:1}),
+ sup:f=>storm(f,13),
+ look:{suit:0x2a1a4a,limb:0x1a1030,glove:0xc89bff,gloveE:0x5a2a9a,skin:0x9a8ab0,extra:(r)=>{
+  [-.15,0,.15].forEach(x=>{const c=part(CONE,new THREE.MeshBasicMaterial({color:0xc89bff}),.06,.35,.06,x,2.3,-.05,r);c.rotation.x=-.5});part(BOX,new THREE.MeshBasicMaterial({color:0xc89bff}),.32,.05,.04,0,2.06,.23,r);return null}}},
+{id:'shade',name:'Shade',tag:'Shadow assassin. Fast blade hits. Super: a shadow dash through heroes.',hp:120,spd:.2,jump:.45,pdmg:12,reach:1.1,pcd:18,cost:999,range:1.6,rate:0,
+ sup:f=>{f.dash=26;f.dh=new Set();f.dashDmg=18;f.dashC=0x5a2a7a;sfx('beam')},
+ look:{suit:0x141018,limb:0x0a080c,glove:0x5a2a7a,gloveE:0x2a0a3a,skin:0x2a2030,extra:(r)=>{
+  part(CONE,M(0x141018),.3,.55,.3,0,2.3,-.05,r);part(BOX,new THREE.MeshBasicMaterial({color:0xb04aff}),.08,.05,.04,.09,2.06,.23,r);part(BOX,new THREE.MeshBasicMaterial({color:0xb04aff}),.08,.05,.04,-.09,2.06,.23,r);
+  const cl=part(BOX,M(0x141018),.7,1.3,.05,0,1.15,-.24,r);return()=>{cl.rotation.x=.2+Math.sin(frame*.15)*.1}}}},
+{id:'toxin',name:'Toxin',tag:'Poison mutant. Toxic splash shots. Super: a toxic cloud blast.',hp:150,spd:.14,jump:.4,pdmg:9,reach:1,cost:20,range:11,rate:.03,
+ shot:f=>fire(f,{speed:.55,r:.36,dmg:8,c:0x9dff3d,aoe:2.2}),
+ sup:f=>ring(f,{c:0x9dff3d,speed:.28,max:11,dmg:14,stun:30,y:f.y}),
+ look:{suit:0x3a5a1a,limb:0x22300f,glove:0x9dff3d,gloveE:0x3a7a10,skin:0x7aa04a,head:'box',scale:1.12,bulk:1.2,extra:(r)=>{
+  part(BOX,M(0x2a2a2a),.4,.2,.12,0,1.98,.24,r);part(CYL,M(0x555555),.06,.12,.06,.12,1.95,.32,r).rotation.x=Math.PI/2;part(CYL,M(0x555555),.06,.12,.06,-.12,1.95,.32,r).rotation.x=Math.PI/2;
+  const tk=part(CYL,new THREE.MeshBasicMaterial({color:0x9dff3d}),.12,.5,.12,0,1.5,-.32,r);return()=>{tk.material.color.setHSL(.25,1,.45+.1*Math.sin(frame*.12))}}}},
+{id:'colossus',name:'Colossus',tag:'Giant war robot. Missile salvos. Super: a stomp that shakes the ground.',hp:240,spd:.1,jump:.34,pdmg:15,reach:1.3,pcd:30,cost:30,range:14,rate:.02,
+ shot:f=>{for(let i=-1;i<=1;i++){const s=fire(f,{speed:.55,r:.32,dmg:8,c:0xff3b3b,aoe:1.8}),a=i*.2,c=Math.cos(a),sn=Math.sin(a),vx=s.vx,vz=s.vz;s.vx=vx*c+vz*sn;s.vz=-vx*sn+vz*c}},
+ sup:f=>{shake=1.2;ring(f,{c:0xff3b3b,speed:.35,max:13,dmg:18,stun:40,y:0,quake:1})},
+ look:{suit:0x5a5f6a,limb:0x33363d,glove:0xff3b3b,gloveE:0x801010,skin:0x6a707a,head:'box',scale:1.5,bulk:1.55,extra:(r)=>{
+  part(BOX,new THREE.MeshBasicMaterial({color:0xff3b3b}),.34,.06,.04,0,2.06,.23,r);part(BOX,M(0x44484f),.32,.36,.5,.48,1.9,0,r);part(BOX,M(0x44484f),.32,.36,.5,-.48,1.9,0,r);
+  part(CYL,M(0x999999),.02,.5,.02,.15,2.45,0,r);return null}}}
 ];
 const MINIONS={
  brawler:{id:'brawler',name:'Brawler bot',hp:30,spd:.12,jump:.38,pdmg:6,reach:.8,cost:999,range:1.2,rate:0,smash:.12,pts:100,
@@ -654,7 +728,7 @@ const IC={dash:'M3 6l6 6-6 6M11 6l6 6-6 6',ring:'M12 4a8 8 0 1 0 .01 0M12 9a3 3 
  wind:'M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8',gust:'M3 10c3-4 6-4 9 0s6 4 9 0M3 16c3-4 6-4 9 0s6 4 9 0',torn:'M4 5h16M6 9h12M8 13h8M10 17h4M11 21h2',
  fire:'M12 21a6 6 0 0 0 6-6c0-5-6-8-6-12-2 3-6 6-6 12a6 6 0 0 0 6 6z',rain:'M6 3v6M12 3v8M18 3v6M5 15a2 2 0 1 0 .01 0M12 18a2 2 0 1 0 .01 0M19 15a2 2 0 1 0 .01 0',
  fring:'M12 3a9 9 0 1 0 .01 0M12 8c-2 3-2 6 0 8 2-2 2-5 0-8z',meteor:'M21 3l-9 9M16 3l-6 6M21 8l-6 6M8 12a4 4 0 1 0 .01 0',bolt:'M13 2L5 14h6l-2 8 9-12h-6z',
- blink:'M2 12h2M7 12h2M12 12h3M15 7l5 5-5 5',stat:'M12 3a9 9 0 1 0 .01 0M10 6l-3 7h4l-2 5 6-8h-4l2-4z',rocket:'M5 19l3-3M12 3c4 1 8 5 9 9l-7 7-9-9 7-7zM14 10a1.5 1.5 0 1 0 .01 0',gren:'M12 8a6 6 0 1 0 .01 0M10 5h4M12 2v3M15 3l2-1',wave:'M4 12a8 8 0 0 1 16 0M7 12a5 5 0 0 1 10 0M10 12a2 2 0 0 1 4 0M2 16h20',nuke:'M12 11a1.5 1.5 0 1 0 .01 0M12 9.5L9 4a8 8 0 0 1 6 0zM13.3 12.7l5.5 3.1a8 8 0 0 1-3 5.2zM10.7 12.7l-5.5 3.1a8 8 0 0 0 3 5.2z',sword:'M4 20L18 6M15 3l6 6M6 14l4 4',whirl:'M12 4a8 8 0 1 1-8 8M12 8a4 4 0 1 1-4 4',cry:'M4 9v6h4l6 5V4L8 9zM18 8a5 5 0 0 1 0 8',bstorm:'M3 21L21 3M3 3l18 18M12 2v20',shur:'M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2z',smoke:'M6 18a4 4 0 0 1 0-8 6 6 0 0 1 11-1 4 4 0 0 1 1 9z',step:'M4 20l5-5M9 15l3-8 3 8M15 4h5v5',mark:'M12 3a9 9 0 1 0 .01 0M12 7v10M7 12h10',storm:'M7 15a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4 4 0 0 1 17 15M12 12l-2 4h4l-2 4'};
+ blink:'M2 12h2M7 12h2M12 12h3M15 7l5 5-5 5',stat:'M12 3a9 9 0 1 0 .01 0M10 6l-3 7h4l-2 5 6-8h-4l2-4z',rocket:'M5 19l3-3M12 3c4 1 8 5 9 9l-7 7-9-9 7-7zM14 10a1.5 1.5 0 1 0 .01 0',gren:'M12 8a6 6 0 1 0 .01 0M10 5h4M12 2v3M15 3l2-1',wave:'M4 12a8 8 0 0 1 16 0M7 12a5 5 0 0 1 10 0M10 12a2 2 0 0 1 4 0M2 16h20',nuke:'M12 11a1.5 1.5 0 1 0 .01 0M12 9.5L9 4a8 8 0 0 1 6 0zM13.3 12.7l5.5 3.1a8 8 0 0 1-3 5.2zM10.7 12.7l-5.5 3.1a8 8 0 0 0 3 5.2z',sword:'M4 20L18 6M15 3l6 6M6 14l4 4',whirl:'M12 4a8 8 0 1 1-8 8M12 8a4 4 0 1 1-4 4',cry:'M4 9v6h4l6 5V4L8 9zM18 8a5 5 0 0 1 0 8',bstorm:'M3 21L21 3M3 3l18 18M12 2v20',shur:'M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2z',smoke:'M6 18a4 4 0 0 1 0-8 6 6 0 0 1 11-1 4 4 0 0 1 1 9z',step:'M4 20l5-5M9 15l3-8 3 8M15 4h5v5',mark:'M12 3a9 9 0 1 0 .01 0M12 7v10M7 12h10',miss:'M4 20l6-6M10 20l6-6M8 10l3-3 2 2-3 3zM14 8l3-3 2 2-3 3z',stomp:'M6 3v8h12V3M4 15h16M2 20h20',eshield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12h6',laser:'M2 12h20M2 9l4 3-4 3M18 8l4 4-4 4',cball:'M12 7a6 6 0 1 0 .01 0M17 5l2-2',cutl:'M5 19L19 5M14 5h5v5M5 15l4 4',grog:'M7 4h9v16H7zM16 8h3v6h-3M7 8h9',barr:'M4 8a2 2 0 1 0 .01 0M12 5a2 2 0 1 0 .01 0M20 8a2 2 0 1 0 .01 0M3 20h18M8 20l-2-6M16 20l2-6',pshot:'M2 12h16M14 8l6 4-6 4M5 8v8',flash:'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l3 3M15 15l3 3M6 18l3-3M15 9l3-3',triple:'M3 6h13M3 12h16M3 18h13M14 3l3 3-3 3M17 9l3 3-3 3M14 15l3 3-3 3',dead:'M12 3a9 9 0 1 0 .01 0M12 8a4 4 0 1 0 .01 0M12 1v5M12 18v5M1 12h5M18 12h5',spray:'M3 12h4M8 6l12-3M8 10l13-1M8 14l13 1M8 18l12 3',lock:'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z',mini:'M12 4a8 8 0 1 0 .01 0M12 12l6-6M12 12l-6 6M12 12l6 6M12 12l-6-6',roll:'M12 4a8 8 0 1 1-7 4M5 3v5h5',strike:'M3 6h14l4-3M6 6l-2 5M10 6l-1 5M4 18a2 2 0 1 0 .01 0M11 20a2 2 0 1 0 .01 0M18 17a2 2 0 1 0 .01 0',storm:'M7 15a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4 4 0 0 1 17 15M12 12l-2 4h4l-2 4'};
 const SK={
  lumen:[
   {ic:'dash',cd:[300,270,240,210],go:(f,L)=>dashF(f,14,up(18,L),0xffe066)},
@@ -694,6 +768,43 @@ const SK={
   {ic:'mark',cd:[1500,1320,1140],go:(f,L)=>{const n=3+L,d=50+25*(L-1),hit=new Set();let k=0;f.inv=Math.max(f.inv,n*12+20);
    addFx(new THREE.Group(),n*12+2,e=>{if(e.life%12!=0||k>=n)return;let b=null,bd=30;for(const t of foes(f))if(!hit.has(t)){const dd=Math.hypot(t.x-f.x,t.z-f.z);if(dd<bd){bd=dd;b=t}}if(!b)return;k++;hit.add(b);
     const ox=f.x,oz=f.z;f.x=clamp(b.x+rnd(-1,1),-BOUND,BOUND);f.z=clamp(b.z+rnd(-1,1),-BOUND,BOUND);f.yaw=Math.atan2(b.x-f.x,b.z-f.z);zap({x:ox,y:f.y+1,z:oz},{x:f.x,y:f.y+1,z:f.z},0xd02030);hurt(b,d,f,.7,.4);sfx('swing')})}}],
+ titan:[
+  {ic:'miss',cd:[300,275,250,225],go:(f,L)=>fan(f,2+L,.22,{speed:.8,r:.38,dmg:up(12,L),c:0xff8a2a,safe:1,aoe:2.4})},
+  {ic:'stomp',cd:[420,390,360,330],go:(f,L)=>{shake=1.3;ring(f,{c:0xffb020,speed:.4,max:6+L,dmg:up(18,L),stun:40+10*L,kb:1,y:f.y})}},
+  {ic:'eshield',cd:[720,660,600,540],go:(f,L)=>{f.shieldHits=Math.max(f.shieldHits,2+L);fxE(f.x,f.y+1.5,f.z,0x6ff0ff,20);sfx('block')}},
+  {ic:'laser',cd:[1500,1320,1140],go:(f,L)=>{f.beamDmg=60+35*(L-1);beam(f);setTimeout(()=>{if(!f.dead&&!f.down)beam(f)},350);shake=1}}],
+ flint:[
+  {ic:'cball',cd:[270,245,220,195],go:(f,L)=>fire(f,{speed:.75,r:.6,dmg:up(18,L),c:0x2a2a2a,safe:1,aoe:3,kb:1})},
+  {ic:'cutl',cd:[360,330,300,270],go:(f,L)=>{f.st=20;ring(f,{c:0xd8dde4,speed:.5,max:3.6+.3*L,dmg:up(20,L),kb:.8,stun:12,y:f.y})}},
+  {ic:'grog',cd:[720,660,600,540],go:(f,L)=>{healF(f,25+15*L);f.speedT=Math.max(f.speedT,120+30*L)}},
+  {ic:'barr',cd:[1500,1320,1140],go:(f,L)=>{const n=6+2*L;for(let i=0;i<n;i++){const s=lob(f,{speed:.38+Math.random()*.1,r:.55,dmg:28+12*(L-1),c:0x222222,safe:1,aoe:3.4});s.vx+=rnd(-.12,.12);s.vz+=rnd(-.12,.12)}shake=.8;sfx('boom')}}],
+ hawk:[
+  {ic:'pshot',cd:[240,220,200,180],go:(f,L)=>fire(f,{speed:2.6,r:.3,dmg:up(30,L),c:0xffffff,safe:1,pierce:1,kb:1,life:60})},
+  {ic:'flash',cd:[540,500,460,420],go:(f,L)=>{flashT=Math.max(flashT,6);ring(f,{c:0xffffff,speed:.7,max:5+L,dmg:up(6,L),stun:60+15*L,kb:.5,y:f.y});f.speedT=Math.max(f.speedT,120)}},
+  {ic:'triple',cd:[300,275,250,225],go:(f,L)=>fan(f,3,.1,{speed:2.4,r:.24,dmg:up(14,L),c:0xfff6c8,safe:1,pierce:1,life:60})},
+  {ic:'dead',cd:[1500,1320,1140],go:(f,L)=>{const ts=foes(f).filter(e=>Math.hypot(e.x-f.x,e.z-f.z)<45).sort((a,b)=>Math.hypot(a.x-f.x,a.z-f.z)-Math.hypot(b.x-f.x,b.z-f.z)).slice(0,1+L);
+   ts.forEach((t,i)=>setTimeout(()=>{if(t.dead||f.dead)return;zap({x:f.x,y:f.y+1.5,z:f.z},{x:t.x,y:t.y+1.4,z:t.z},0xffffff);fxE(t.x,t.y+1.6,t.z,0xff3030,16);if(hurt(t,110+55*(L-1),f,1,.5))t.stun=Math.max(t.stun,30);sfx('beam')},i*250))}}],
+ rook:[
+  {ic:'spray',cd:[240,220,200,180],go:(f,L)=>fan(f,5+L,.12,{speed:1.25,r:.22,dmg:up(7,L),c:0xffd060,safe:1})},
+  {ic:'lock',cd:[660,610,560,510],go:(f,L)=>{f.rapidT=Math.max(f.rapidT,180+60*L);f.boost=Math.max(f.boost,120+30*L);fxE(f.x,f.y+1.4,f.z,0xffd060,18);sfx('surge')}},
+  {ic:'gren',cd:[360,330,300,270],go:(f,L)=>lob(f,{speed:.45,r:.4,dmg:up(22,L),c:0x556b2f,safe:1,aoe:3.5})},
+  {ic:'mini',cd:[1500,1320,1140],go:(f,L)=>{let a=f.yaw;const n=40+15*L,d=9+4*(L-1);addFx(new THREE.Group(),n*2+2,e=>{if(e.life%2)return;a+=.35;const s=fire(f,{speed:1.2,r:.24,dmg:d,c:0xffd060,safe:1});s.vx=Math.sin(a)*1.2;s.vz=Math.cos(a)*1.2;s.vy=0;f.st=4})}}],
+ blitz:[
+  {ic:'dash',cd:[180,165,150,135],go:(f,L)=>dashF(f,18,up(16,L),0x7dfff0)},
+  {ic:'wind',cd:[540,500,460,420],go:(f,L)=>{f.speedT=Math.max(f.speedT,180+60*L);f.inv=Math.max(f.inv,30);fxE(f.x,f.y+1,f.z,0x7dfff0,18);sfx('jump')}},
+  {ic:'whirl',cd:[420,390,360,330],go:(f,L)=>ring(f,{c:0x7dfff0,speed:.6,max:5+L,dmg:up(14,L),stun:30,kb:.4,y:f.y})},
+  {ic:'bolt',cd:[1500,1320,1140],go:(f,L)=>rushF(f,4+2*L,40+20*(L-1),0x7dfff0)}],
+ rumble:[
+  {ic:'cball',cd:[300,275,250,225],go:(f,L)=>fire(f,{speed:.85,r:.7,dmg:up(26,L),c:0x5a6a3a,safe:1,aoe:3.5,kb:1.2})},
+  {ic:'shield',cd:[720,660,600,540],go:(f,L)=>{f.shieldHits=Math.max(f.shieldHits,3+L);fxE(f.x,f.y+1.5,f.z,0x9aa060,20);sfx('block')}},
+  {ic:'stomp',cd:[420,390,360,330],go:(f,L)=>dashF(f,26,up(24,L),0x9aa060)},
+  {ic:'barr',cd:[1500,1320,1140],go:(f,L)=>{const ts=foes(f).filter(e=>Math.hypot(e.x-f.x,e.z-f.z)<40);if(!ts.length){lob(f,{speed:.45,r:.7,dmg:45+20*(L-1),c:0x333333,safe:1,aoe:4.5});return}
+   for(const t of ts)for(let i=0;i<1+Math.floor(L/2);i++){const s=lobAt(f,t,{speed:.4+Math.random()*.08,r:.7,dmg:45+20*(L-1),c:0x333333,safe:1,aoe:4.5});s.vx+=rnd(-.03,.03);s.vz+=rnd(-.03,.03)}shake=.8;sfx('boom')}}],
+ skye:[
+  {ic:'miss',cd:[270,245,220,195],go:(f,L)=>fan(f,2+L,.18,{speed:1,r:.34,dmg:up(13,L),c:0xff8a2a,safe:1,aoe:2.4})},
+  {ic:'dash',cd:[360,330,300,270],go:(f,L)=>dashF(f,20,up(18,L),0xff8a2a)},
+  {ic:'roll',cd:[480,440,400,360],go:(f,L)=>{f.inv=Math.max(f.inv,45+10*L);f.speedT=Math.max(f.speedT,120+30*L);blink(f);f.vy=0;fxE(f.x,f.y+1,f.z,0x6fd8ff,16)}},
+  {ic:'strike',cd:[1500,1320,1140],go:(f,L)=>{const d=aim(f,40),n=8+2*L,dmg=40+20*(L-1);for(let i=0;i<n;i++)setTimeout(()=>{if(f.dead)return;const x=clamp(f.x+d.x*(3+i*3),-BOUND,BOUND),z=clamp(f.z+d.z*(3+i*3),-BOUND,BOUND);explode({x,y:.6,z,aoe:3.5,dmg,own:f,team:f.team})},200+i*110);shake=.6;sfx('beam')}}],
  volt:[
   {ic:'bolt',cd:[210,190,170,150],go:(f,L)=>fire(f,{speed:1.3,r:.3,dmg:up(12,L),c:0xfff27a,safe:1,chain:1+L})},
   {ic:'blink',cd:[360,320,280,240],go:(f,L)=>{aim(f,14);blink(f);f.vy=0;ring(f,{c:0xfff27a,speed:.5,max:3+L*.6,dmg:up(10,L),y:f.y})}},
@@ -719,6 +830,10 @@ function nukeVis(x,z,R){
   const rg=new THREE.Mesh(new THREE.RingGeometry(.8,1,64),new THREE.MeshBasicMaterial({color:0xffe9a0,transparent:true,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.set(x,.3,z);
   addFx(rg,50,e=>{const k=1-e.life/e.max;rg.scale.setScalar(1+R*1.4*k);rg.material.opacity=1-k});
   for(let i=0;i<4;i++)emit(x+rnd(-3,3),1,z+rnd(-3,3),[0xffe066,0xff7a2a,0x444444,0xffffff][i],30,.55,.45,.004,50)}}
+function lobAt(f,t,o){const s=fire(f,{...o,grav:.012,life:300});const hx=t.x-s.x,hz=t.z-s.z,hd=Math.hypot(hx,hz)||1;s.vx=hx/hd*o.speed;s.vz=hz/hd*o.speed;const T=hd/o.speed;s.vy=((t.y+t.h*.4)-s.y+.5*.012*T*T)/T;return s}
+function rushF(f,n,dmg,c){const hit=new Set();let k=0;f.inv=Math.max(f.inv,n*8+20);
+ addFx(new THREE.Group(),n*8+2,e=>{if(e.life%8!=0||k>=n)return;let b=null,bd=35;for(const t of foes(f))if(!hit.has(t)||hit.size>=foes(f).length){const dd=Math.hypot(t.x-f.x,t.z-f.z);if(dd<bd&&t!==f.lastRush){bd=dd;b=t}}if(!b)return;k++;hit.add(b);f.lastRush=b;
+  const ox=f.x,oz=f.z;f.x=clamp(b.x+rnd(-1,1),-BOUND,BOUND);f.z=clamp(b.z+rnd(-1,1),-BOUND,BOUND);f.yaw=Math.atan2(b.x-f.x,b.z-f.z);zap({x:ox,y:f.y+1,z:oz},{x:f.x,y:f.y+1,z:f.z},c);hurt(b,dmg,f,.6,.3);sfx('swing')})}
 function castSkill(f,i){const k=SK[f.def.id];if(!k)return;const L=f.sl[i];if(!L||f.scd[i]>0)return;const c=Math.round(k[i].cd[L-1]/(1+.1*UPG.charge));f.scd[i]=c;f.scm[i]=c;f.st=12;if(i==3){flashT=Math.max(flashT,5)}k[i].go(f,L)}
 
 /* ---------- fighter step ---------- */
@@ -740,7 +855,7 @@ function step(f,inp){
   else if(d.fly&&inp.jump&&!f.ground&&f.en>1&&f.jumps>0){f.vy=Math.min(f.vy+G+.012,.16);f.en-=.25}
   if(f.kind=='hero'){for(let i=0;i<4;i++){if(press('u'+i))upSkill(f,i);if(press('s'+i))castSkill(f,i)}}
   if(press('punch')&&f.cd<=0){f.pt=16;f.cd=Math.round((d.pcd||22)/fast);sfx('swing');if(f.kind=='hero'){aim(f,5)}}
-  const cost=f.rapidT>0||f.kind=='hero'?0:d.cost,scd=f.rapidT>0?7:22;
+  const cost=f.rapidT>0||f.kind=='hero'?0:d.cost,scd=f.rapidT>0?7:(d.scd||22);
   if(!d.shieldHero&&d.shot&&(f.rapidT>0?inp.shot:press('shot'))&&f.cd<=0&&f.en>=cost&&!f.ballOut){f.en-=cost;f.cd=Math.round(scd/fast);f.st=12;d.shot(f)}
   if(press('sup')&&f.cd<=0&&f.en>=100&&!f.clone&&d.sup){f.en=0;f.cd=40;flashT=Math.max(flashT,4);d.sup(f)}
   if(press('surge')&&f.kind=='hero'&&f.surge>=100){f.surge=0;f.boost=480+180*UPG.surge;flashT=8;shake=.6;sfx('surge');emit(f.x,f.y+1,f.z,0xff5fd2,30,.3,.25,0,30);0}
@@ -861,14 +976,14 @@ function newGame(){
  state='play';
  try{stage.scrollIntoView({block:'start'})}catch(e){}
 }
-function startWave(){wave++;const n=Math.min(1+Math.floor((wave-1)/2),5);queue=Array.from({length:n},()=>'boss');spawnT=60;vSpawn=0;banner(`Wave ${wave}`,120);sfx('wave')}
+function startWave(){wave++;const n=Math.min(1+Math.floor((wave-1)/2),12);queue=Array.from({length:n},()=>'boss');spawnT=60;vSpawn=0;banner(`Wave ${wave}`,120);sfx('wave')}
 let vSpawn=0;
 const SPAWNS=[];for(const s of[-30,-18,-6,6,18,30])SPAWNS.push([s,-42],[s,42],[-42,s],[42,s]);
 function spawn(t){const opts=SPAWNS.filter(([x,z])=>!colAt(x,z)&&!bunkAt(x,z,.1)&&heroes.every(h=>Math.hypot(x-h.x,z-h.z)>16));const [x,z]=opts[Math.random()*opts.length|0]||[0,40];
  if(t=='boss'){const v=VILLAINS[(wave-1+vSpawn++)%VILLAINS.length],k=1+.2*(wave-1);boss=mkF(v,'v','boss',x,z,{hp:Math.round(v.hp*k)})}
  else mkF(MINIONS[t],'v','minion',x,z,{hp:MINIONS[t].hp+6*wave});emit(x,1,z,0xff5a5a,14,.2,.25)}
 function updWaves(){
- if(queue.length&&--spawnT<=0){const alive=fighters.filter(f=>f.team=='v'&&!f.dead).length;if(alive<5)spawn(queue.shift());spawnT=90}
+ if(queue.length&&--spawnT<=0){const alive=fighters.filter(f=>f.team=='v'&&!f.dead).length;if(alive<6)spawn(queue.shift());spawnT=90}
  if(!queue.length&&!between&&!fighters.some(f=>f.team=='v'&&!f.dead)){const b=300;score+=b;points+=b;between=150;for(const h of heroes)gainXP(h,40);banner(`Wave ${wave} cleared!`,140)}
  if(between>0&&--between==0)openShop()}
 const UPS=[{k:'hp',name:'Tough suit',desc:'+25 max health and a full heal'},{k:'power',name:'Power hits',desc:'+15% damage on every attack'},{k:'charge',name:'Quick skills',desc:'Skills recharge 10% faster'}];
