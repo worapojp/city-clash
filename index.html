@@ -26,6 +26,22 @@ button{font:inherit;color:inherit}
 .pl{flex:1 1 180px}.mode b{display:block;font:400 24px/1.1 Bangers,Impact,sans-serif;letter-spacing:1px}
 .mode span{font-size:14px;color:var(--dim)}
 .mode[aria-pressed=true],.card[aria-pressed=true]{border-color:var(--gold);background:#232b36}
+#hd{position:fixed;inset:0;z-index:50;background:#05070bd9;display:grid;place-items:center;padding:10px}#hd[hidden]{display:none}
+#hdbox{position:relative;background:#141920;border:3px solid var(--gold);border-radius:18px;width:min(640px,100%);max-height:100%;overflow:auto;padding:18px;text-align:left;color:#fff}
+.hdx{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:#2a313c;color:#fff;font-size:22px;cursor:pointer}
+.hdtop{display:flex;gap:14px;align-items:flex-start}.hdtop img{width:120px;height:150px;object-fit:cover;border-radius:12px;background:#0b0e13;border:2px solid #ffffff30;flex:none}
+.hdtop h2{margin:0 0 6px;font-size:30px;color:var(--gold)}.hdtop p{margin:8px 0 0;font-size:16px;line-height:1.4;color:#dfe6ee}
+.hdr{display:flex;gap:6px;flex-wrap:wrap}.hdr em{font-style:normal;font-weight:700;font-size:13px;background:#2a313c;border-radius:20px;padding:3px 10px;color:#9fe8ff}
+.hdst{display:grid;gap:7px;margin:16px 0}.hdb{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:8px;font-weight:700;font-size:15px}.hdb i{display:block;height:12px;background:#0b0e13;border-radius:8px;overflow:hidden}.hdb b{display:block;height:100%;border-radius:8px}
+#hdbox h3{margin:6px 0 8px;font-size:20px;color:var(--gold)}
+.hdk{display:flex;gap:12px;align-items:flex-start;background:#1b212a;border-radius:14px;padding:10px;margin-bottom:8px}.hdk.ult{border:2px solid var(--gold)}.hdi{flex:none;width:56px;height:56px;border-radius:50%;background:#2f3845;display:grid;place-items:center}.hdk.ult .hdi{background:#7a5a10}
+.hdk b{font-size:18px}.hdk b small{font-size:11px;background:var(--gold);color:#000;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}.hdk p{margin:3px 0;font-size:15px;line-height:1.35;color:#dfe6ee}.hdk span{display:block;font-size:14px;font-weight:700;color:#9fe8ff}.hdk span.lv{color:#8a94a3;font-weight:600;font-size:13px}
+#hdbox .btn{display:block;width:100%;margin-top:12px}#hdbox .btn:disabled{opacity:.55}
+#hdcoins{float:right;font-size:17px}.hdskw{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px;align-items:start;margin-bottom:10px}#pvw{background:radial-gradient(circle at 50% 70%,#2a3442,#0b0e13);border-radius:14px;aspect-ratio:44/52;overflow:hidden}#pvw canvas{width:100%;height:100%;display:block}
+#hdsk{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}.skc{background:#1b212a;border:2px solid;border-radius:12px;padding:7px 4px;color:#fff;display:grid;justify-items:center;gap:2px;cursor:pointer}.skc.on{background:#2a3442;box-shadow:0 0 0 2px #fff}.skc b{font-size:13px}.skc em{font-style:normal;font-size:11px;font-weight:800}.skc small{font-size:11px;color:#dfe6ee}
+@media (max-width:520px){.hdskw{grid-template-columns:1fr}#pvw{width:60%;margin:auto}}
+.card{position:relative}.card .inf{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:#2a313c;border:2px solid var(--gold);color:var(--gold);font-weight:800;font-style:normal;display:grid;place-items:center;font-size:16px}
+@media (max-width:520px){.hdtop img{width:90px;height:112px}.hdtop h2{font-size:24px}}
 #best{margin:4px 0 16px;color:var(--gold);font-weight:600}
 #xtop{display:flex;gap:12px;align-items:stretch;justify-content:center;flex-wrap:wrap;margin:0 0 14px}#coins small{display:block;font-size:14px;color:#fff}#coins{display:grid;place-items:center;background:#1b2028;border:3px solid var(--gold);border-radius:14px;padding:8px 16px;font-size:22px;font-weight:800;color:var(--gold)}
 #daily{display:flex;flex-direction:column;gap:2px;background:#1b2028;border:3px solid #4dff9a;border-radius:14px;padding:8px 14px;text-align:left;min-width:220px}#daily b{color:#4dff9a}#daily em{font-style:normal;color:var(--gold);font-weight:700}
@@ -196,6 +212,7 @@ body.touch.fsok #full{display:grid;top:calc(114px + env(safe-area-inset-top));bo
   <button class="btn" id="go">Play!</button> <button class="btn alt" id="joinf" hidden>Join a friend</button>
 </div>
 
+<div id="hd" hidden><div id="hdbox"></div></div>
 <div id="stage" hidden>
   <canvas id="cv"></canvas>
   <div id="hud">
@@ -506,7 +523,7 @@ function buildModel(L){
  return{g,root,legs,arms,anim,mats,h:2.28*sc,r:.42*sc*bw}
 }
 function addFighterVis(f){
- const m=buildModel(f.def.look);f.model=m;if(f.skin&&SKINS[f.skin]){const k=SKINS[f.skin];m.mats[0].color.setHex(k.suit);m.mats[1].color.setHex(k.limb);m.mats[3].color.setHex(k.limb);if(k.e)m.mats[0].emissive.setHex(k.e)}
+ const m=buildModel(f.def.look);f.model=m;if(f.skin&&SKINS[f.skin])skinModel(m,f.skin);
  if(f.kind=='hero'){m.bike=bikeModel();m.bike.visible=false;m.g.add(m.bike);if(f.pet&&PETS[f.pet]){f.petG=petModel(f.pet);f.petG.position.set(f.x,f.y+2.4,f.z);scene.add(f.petG);f.petT=40}}
 m.g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(m.g);
  if(f.clone)m.mats.forEach(x=>{x.transparent=true;x.opacity=.55});
@@ -969,7 +986,11 @@ function saveSV(){try{localStorage.setItem(SAVEK,JSON.stringify(SV))}catch(e){}}
 function addCoins(n){SV.coins+=n;saveSV()}
 SV.up=SV.up||{};const upOf=id=>(SV.up[id]||[0,0]).map(v=>clamp(v|0,0,5));
 function applyUp(h,a){if(!h||!a)return;h.max=Math.round(h.max*(1+.1*a[0]));h.hp=h.max;h.pw=1+.1*a[1];h.upl=a}
-const SKINS=[null,{suit:0x26262e,limb:0x15151a,cost:100},{suit:0xffd23d,limb:0xb8901e,cost:200,e:0x403000},{suit:0xf4f8ff,limb:0x9fc8e8,cost:300},{suit:0xff3fa8,limb:0x3a1060,cost:500,e:0x300018}];
+const SKINS=[null,{n:'Midnight',t:0,suit:0x26262e,limb:0x15151a,cost:100},{n:'Royal Gold',t:1,suit:0xffd23d,limb:0xb8901e,cost:200,e:0x403000},{n:'Frost',t:1,suit:0xf4f8ff,limb:0x9fc8e8,cost:300,fx:0xbff4ff},{n:'Neon Pulse',t:2,suit:0xff3fa8,limb:0x3a1060,cost:500,e:0x300018,fx:0xff6fd8,ring:0xff3fd2},{n:'Inferno',t:2,suit:0x3a1008,limb:0x1a0804,glove:0xff6a1a,cost:700,e:0x501000,fx:0xff7a2a,ring:0xff5a1a},{n:'Celestial',t:3,suit:0x1a2a6a,limb:0x0a1030,glove:0xfff2a0,cost:1200,e:0x101a50,fx:0xfff6c8,ring:0x9fe8ff,halo:1}];
+const TIERS=[['Common','#b8c0cc'],['Rare','#4da6ff'],['Epic','#c06aff'],['Legendary','#ffc83d']];
+function skinModel(m,i){const k=SKINS[i];if(!k)return;m.mats[0].color.setHex(k.suit);m.mats[1].color.setHex(k.limb);m.mats[3].color.setHex(k.limb);if(k.e)m.mats[0].emissive.setHex(k.e);if(k.glove){m.mats[2].color.setHex(k.glove);m.mats[2].emissive.setHex(k.glove&0x7f7f7f)}
+ if(k.ring){const r=new THREE.Mesh(new THREE.TorusGeometry(.75,.05,6,32),new THREE.MeshBasicMaterial({color:k.ring}));r.rotation.x=Math.PI/2;r.position.y=.08;m.g.add(r);m.skRing=r}
+ if(k.halo){const h=new THREE.Mesh(new THREE.TorusGeometry(.26,.035,6,24),new THREE.MeshBasicMaterial({color:0xfff2a0}));h.rotation.x=Math.PI/2;h.position.y=2.42;m.root.add(h)}}
 const PETS=[null,{n:'🤖',cost:0,rate:60,range:14,o:{speed:.9,r:.18,dmg:5,c:0x6fd8ff}},{n:'🐉',cost:250,rate:80,range:13,o:{speed:.7,r:.28,dmg:7,c:0xff7a2a,aoe:2}},{n:'🦉',cost:400,rate:90,range:16,o:{speed:1.1,r:.2,dmg:6,c:0xfff27a,chain:1}}];
 function petModel(t){const g=new THREE.Group(),w=[];
  if(t==1){part(BOX,M(0x8a9aaa),.5,.4,.45,0,0,0,g);part(BOX,bm(0x6fd8ff),.3,.08,.04,0,.05,.24,g);part(CYL,M(0x555555),.03,.3,.03,0,.35,0,g);part(SPH,bm(0xff4d6d),.06,.06,.06,0,.52,0,g);const r=part(BOX,M(0x333333),.9,.03,.08,0,-.28,0,g);w.push(r)}
@@ -992,7 +1013,7 @@ function dprog(k,amt=1,set){const c=daily();if(SV.dl.done||c.k!=k)return;SV.dl.p
 function onFoeDown(def,me,by){if(!def)return;addCoins(def.giant?100:5);if(def.giant)dprog('giant');if(mode=='world')dprog('world');const c=daily();if(c.k=='kill'&&me&&me.def==HEROES[c.h]&&(!by||by===me))dprog('kill')}
 function renderExtras(){if(!$('coins'))return;$('coins').innerHTML='🪙 '+SV.coins+(SV.wbest?`<small>🏆 ${SV.wbest}</small>`:'');const c=daily();$('daily').innerHTML=`<b>Daily challenge</b><span>${dailyText(c)}</span><em>${SV.dl.done?'✓ Done':SV.dl.p+' / '+c.n} · 🪙 ${c.r}</em>`;
  const id=HEROES[hi].id,own=SV.sk[id]||[0],eq=SV.eq[id]|0,base=HEROES[hi].look.suit;
- $('skins').innerHTML=SKINS.map((k,i)=>{const o=i==0||own.includes(i);return`<button class="opt" data-i="${i}" aria-pressed="${i==eq}"><i class="sw" style="background:#${(k?k.suit:base).toString(16).padStart(6,'0')};box-shadow:inset 0 -8px 0 #${(k?k.limb:base).toString(16).padStart(6,'0')}"></i>${o?'':`<small>🔒${k.cost}</small>`}</button>`}).join('');
+ $('skins').innerHTML=SKINS.map((k,i)=>{const o=i==0||own.includes(i);return`<button class="opt" data-i="${i}" aria-pressed="${i==eq}" style="border-color:${k?TIERS[k.t][1]:'#3a4250'}"><i class="sw" style="background:#${(k?k.suit:base).toString(16).padStart(6,'0')};box-shadow:inset 0 -8px 0 #${(k?k.limb:base).toString(16).padStart(6,'0')}"></i>${o?'':`<small>🔒${k.cost}</small>`}</button>`}).join('');
  {const u=upOf(id);$('upg').innerHTML=[['❤️',0],['💥',1]].map(([ic,k])=>`<button class="opt wide" data-k="${k}">${ic}<span class="dots">${'●'.repeat(u[k])+'○'.repeat(5-u[k])}</span>${u[k]<5?`<small>🪙${100*(u[k]+1)}</small>`:''}</button>`).join('');
   $('upg').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,a=upOf(id),c=100*(a[k]+1);if(a[k]>=5||SV.coins<c){b.classList.add('no');setTimeout(()=>b.classList.remove('no'),400);return}SV.coins-=c;a[k]++;SV.up[id]=a;saveSV();sfx('pick');renderExtras()})}
  $('pets').innerHTML=PETS.map((k,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i==SV.pet}">${k?k.n:'✕'}${!k||SV.pets.includes(i)?'':`<small>🔒${k.cost}</small>`}</button>`).join('');
@@ -1142,6 +1163,51 @@ function newGame(){
  try{stage.scrollIntoView({block:'start'})}catch(e){}
 }
 
+
+/* ---------- hero details (MOBA-style hero page) ---------- */
+const HD={
+lumen:{r:['Carry','Ranged','Healer'],dm:3,rg:4,df:1,b:'A street kid who caught a falling star. Now that starlight powers every blast, and the city never goes dark while Lumen is around.',k:[['Light Dash','Dashes forward, hitting every villain in the way.',18],['Flash Ring','A ring of light bursts out, hurting and stunning villains nearby.',14],['Glow Heal','Heals you and every hero close by.',0,'Heals 34 · 48 · 62 · 76'],['Sunbeam','A giant beam of light that blasts through everything in a line.',[45,30]]]},
+bulwark:{r:['Tank','Melee','Initiator'],dm:2,rg:1,df:1,b:'A retired bridge builder in a steel suit. Bulwark plants his feet and nothing gets past, not trucks, not villains, not even a wrecking ball.',k:[['Steel Charge','Charges forward and smashes villains aside.',20],['Iron Shield','Blocks the next 2 · 3 · 4 · 5 hits.',0],['Ground Slam','Slams the ground, stunning everything around him.',16],['Fortress','Powers up for 4 · 6 · 8 seconds and heals himself.',0,'Heals 30 · 60 · 90']]},
+zephyr:{r:['Ganker','Ranged','Mobile'],dm:3,rg:4,df:2,b:'Zephyr grew up on the rooftops and learned to ride the wind. Villains rarely see the blades coming.',k:[['Wind Blades','Throws a fan of 3 · 4 · 5 · 6 blades that cut through villains.',9],['Tailwind','A burst of speed. You cannot be hurt for a moment.',0],['Gust','A wall of wind that knocks villains far away.',12],['Tornado','A tornado that pulls villains in and keeps hitting them.',[5,3],'per hit']]},
+ember:{r:['Nuker','Ranged','Area damage'],dm:5,rg:4,df:2,b:'Ember was a firefighter who walked into one fire too many and came out able to control it. She only burns villains.',k:[['Fireball','A fireball that explodes on impact.',16],['Fire Rain','Lobs 3 · 4 · 5 · 6 fire bombs.',12],['Ring of Fire','A ring of flame spreads out and burns villains around her.',18],['Meteor','Calls down a huge meteor with a giant blast.',[60,30]]]},
+volt:{r:['Nuker','Ranged','Mobile'],dm:4,rg:4,df:3,b:'A power-plant engineer struck by lightning during a storm. Volt can jump through the air like a spark.',k:[['Chain Bolt','A bolt that jumps to 2 · 3 · 4 · 5 more villains.',12],['Blink','Teleports forward and zaps villains where you land.',10],['Static Field','Shocks every villain near you.',14],['Thunderstorm','Lightning strikes every villain on the map.',[30,20]]]},
+nova:{r:['Nuker','Ranged','Area damage'],dm:5,rg:5,df:2,b:'An army demolition expert who switched sides to protect the city. Nova solves problems with bigger explosions.',k:[['Rocket','A rocket that explodes on hit.',15],['Grenades','Throws 3 · 4 · 5 · 6 grenades.',13],['Shockwave','A blast wave that knocks back and stuns.',14],['Nuke','A giant nuke that blasts every villain in a huge circle.',[70,40]]]},
+kenji:{r:['Carry','Melee','Durable'],dm:4,rg:1,df:2,b:'The last student of an old sword school. Kenji swore to protect the city with one blade and a lot of courage.',k:[['Iai Slash','A lightning-fast dash slash.',24],['Whirlwind','Spins the sword and cuts every villain around him.',20],['War Cry','Powers up and speeds up for a few seconds.',0],['Blade Storm','A storm of blades cuts every villain around him.',[60,30]]]},
+kage:{r:['Assassin','Melee','Escape'],dm:4,rg:2,df:3,b:'Nobody knows Kage\'s real name. A shadow on the rooftops, gone before the villains turn around.',k:[['Shuriken','Throws a fan of 4 · 5 · 6 · 7 stars.',9],['Smoke Bomb','Vanish in smoke. You cannot be hurt and you move faster.',0],['Shadow Step','Teleports behind a villain and strikes.',22],['Shadow Marks','Dashes from villain to villain, striking 4 · 5 · 6 of them.',[50,25]]]},
+titan:{r:['Tank','Ranged','Durable'],dm:3,rg:3,df:1,b:'A giant rescue robot built after the last villain attack. Its pilot sits safe inside the chest.',k:[['Missiles','Fires 3 · 4 · 5 · 6 missiles in a spread.',12],['Stomp','A huge stomp that stuns villains around it.',18],['Energy Shield','Blocks the next 3 · 4 · 5 · 6 hits.',0],['Twin Laser','Fires the laser cannon twice through everything in a line.',[60,35],'per beam']]},
+flint:{r:['Brawler','Ranged','Support'],dm:3,rg:3,df:2,b:'A pirate captain whose ship sank in the harbor. Flint stayed to fight for the city that took the crew in.',k:[['Cannonball','A heavy cannonball that explodes and knocks back.',18],['Cutlass Spin','Spins the cutlass, hitting every villain nearby.',20],['Grog','Heals you and nearby heroes and gives a burst of speed.',0,'Heals 40 · 55 · 70 · 85'],['Cannon Barrage','8 · 10 · 12 cannonballs rain down from the sky.',[28,12],'per ball']]},
+hawk:{r:['Carry','Long range','Single target'],dm:5,rg:5,df:3,b:'Hawk can hit a coin from across the city. Patient, quiet, and never misses twice.',k:[['Power Shot','A rifle shot that goes through every villain in a line.',30],['Flashbang','A blinding flash that stuns villains around you.',6],['Triple Shot','Three fast piercing shots.',14],['Deadeye','Locks on to the 2 · 3 · 4 nearest villains and never misses.',[110,55],'per target']]},
+rook:{r:['Carry','Ranged','Sustained damage'],dm:4,rg:3,df:2,b:'Rook guarded the city armory for 20 years. Now the armory guards the city. Fires 15 bullets, then reloads for 2 seconds.',k:[['Bullet Spray','A wide spray of 6 · 7 · 8 · 9 bullets.',7],['Lock and Load','Rapid fire and extra power for a few seconds.',0],['Grenade','A grenade with a big blast.',22],['Minigun Storm','Spins around firing a storm of bullets.',[9,4],'per bullet']]},
+blitz:{r:['Ganker','Melee','Mobile'],dm:3,rg:1,df:3,b:'Blitz once outran a speeding train to save it. Now that speed is aimed at villains.',k:[['Dash','A super-fast dash that hits villains in the way.',16],['Tailwind','A big burst of speed.',0],['Cyclone','Spins so fast that a ring of wind stuns villains.',14],['Lightning Rush','Zips between villains, hitting 6 · 8 · 10 times.',[40,20],'per hit']]},
+rumble:{r:['Tank','Ranged','Siege'],dm:4,rg:4,df:1,b:'An old army tank brought back to life by a mechanic who wanted a friend. Slow, loud and very hard to stop.',k:[['Shell','A heavy shell that explodes and knocks back.',26],['Armor Plates','Blocks the next 4 · 5 · 6 · 7 hits.',0],['Ram','Drives straight through villains.',24],['Artillery','Fires shells at every villain nearby at once.',[45,20],'per shell']]},
+skye:{r:['Ganker','Ranged','Mobile'],dm:3,rg:4,df:2,b:'The fastest pilot in the air show, until a villain wrecked the show. Skye kept the jetpack and joined the heroes.',k:[['Missiles','Fires 3 · 4 · 5 · 6 small missiles.',13],['Jet Dash','A jet-powered dash through villains.',18],['Barrel Roll','Teleports forward. You cannot be hurt for a moment.',0],['Air Strike','Bombs a whole line in front of you.',[40,20],'per bomb']]}};
+let pv=null;
+function pvShow(d,si){if(!pv){const c=document.createElement('canvas');c.width=440;c.height=520;const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x445066,1.1));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(3,5,4);sc.add(dl);const cam=new THREE.PerspectiveCamera(32,440/520,.1,100);pv={c,r,sc,cam,m:null,run:false}}
+ const P=pv;if(P.m)P.sc.remove(P.m.g);const m=buildModel(d.look);if(si)skinModel(m,si);P.m=m;P.k=SKINS[si];P.sc.add(m.g);const h=m.h;P.cam.position.set(0,h*.62,h*2.7+1);P.cam.lookAt(0,h*.48,0);
+ const box=$('pvw');if(box&&P.c.parentNode!==box){box.innerHTML='';box.appendChild(P.c)}
+ P.parts=P.parts||[];
+ if(!P.run){P.run=true;const loop=()=>{if($('hd').hidden){P.run=false;return}P.m.g.rotation.y+=.02;try{P.m.anim&&P.m.anim({pt:0,spin:0,ballOut:false,shieldUp:false})}catch(e){}
+  P.t=(P.t|0)+1;if(P.k&&P.k.fx&&P.t%4==0){const s=new THREE.Mesh(SPH,bm(P.k.fx));s.scale.setScalar(.06);s.position.set(rnd(-.6,.6),rnd(.2,P.m.h),rnd(-.6,.6));P.sc.add(s);P.parts.push(s)}
+  for(const s of P.parts){s.position.y+=.015;s.scale.multiplyScalar(.97)}P.parts=P.parts.filter(s=>{if(s.scale.x<.01){P.sc.remove(s);return false}return true});if(P.m.skRing)P.m.skRing.scale.setScalar(1+.1*Math.sin(P.t*.1));
+ P.r.render(P.sc,P.cam);requestAnimationFrame(loop)};loop()}}
+function hdSkins(i,sel){const d=HEROES[i],id=d.id,own=SV.sk[id]||[0],eq=SV.eq[id]|0;
+ $('hdsk').innerHTML=SKINS.map((k,j)=>{const t=k?TIERS[k.t]:TIERS[0],o=j==0||own.includes(j),c=k?k.suit:d.look.suit,l=k?k.limb:(d.look.limb||d.look.suit);
+  return`<button class="skc${j==sel?' on':''}" data-j="${j}" style="border-color:${t[1]}"><i class="sw" style="background:#${c.toString(16).padStart(6,'0')};box-shadow:inset 0 -8px 0 #${l.toString(16).padStart(6,'0')}"></i><b>${k?k.n:'Classic'}</b><em style="color:${t[1]}">${t[0]}</em><small>${j==eq?'✓ Equipped':o?'Owned':'🪙 '+k.cost}</small></button>`}).join('');
+ const k=SKINS[sel],o=sel==0||own.includes(sel),a=$('skact');$('hdcoins').textContent='🪙 '+SV.coins;
+ a.textContent=sel==eq?'✓ Equipped':o?'Equip this skin':SV.coins>=k.cost?`Unlock for 🪙 ${k.cost}`:`Need 🪙 ${k.cost}`;a.disabled=sel==eq||(!o&&SV.coins<k.cost);
+ a.onclick=()=>{const own=SV.sk[id]||(SV.sk[id]=[0]);if(sel&&!own.includes(sel)){if(SV.coins<SKINS[sel].cost)return;SV.coins-=SKINS[sel].cost;own.push(sel);sfx('pick')}SV.eq[id]=sel;saveSV();renderExtras();hdSkins(i,sel)};
+ $('hdsk').querySelectorAll('.skc').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;hdSkins(i,j);pvShow(d,j)})}
+function hdOpen(i){const d=HEROES[i],h=HD[d.id];if(!h)return;const sk=SK[d.id]||[];
+ const bar=(n,v,c)=>`<div class="hdb"><span>${n}</span><i><b style="width:${Math.round(clamp(v,0,1)*100)}%;background:${c}"></b></i></div>`;
+ const dmgTxt=(x,i)=>{const L=i==3?3:4;if(Array.isArray(x))return 'Damage '+Array.from({length:L},(_,k)=>Math.round(x[0]+x[1]*k)).join(' · ');if(x>0)return 'Damage '+Array.from({length:L},(_,k)=>Math.round(x*(1+.35*k))).join(' · ');return ''};
+ $('hdbox').innerHTML=`<button class="hdx" id="hdx" aria-label="Close">✕</button>
+  <div class="hdtop"><img alt="" src="${d.img}"><div><h2>${d.name}</h2><div class="hdr">${h.r.map(t=>`<em>${t}</em>`).join('')}</div><p>${h.b}</p></div></div>
+  <div class="hdst">${bar('Health',d.hp/200,'#3ee08a')}${bar('Damage',h.dm/5,'#ff5a5a')}${bar('Speed',(d.spd-.12)/.13,'#6fd8ff')}${bar('Range',h.rg/5,'#f2b84b')}${bar('Difficulty',h.df/3,'#b48cff')}</div>
+  <h3>Skins <span id="hdcoins"></span></h3><div class="hdskw"><div id="pvw"></div><div><div id="hdsk"></div><button class="btn" id="skact"></button></div></div>
+  <h3>Skills</h3>${h.k.map((k,i)=>{const c=sk[i]?sk[i].cd.map(v=>Math.round(v/6)/10).join(' · '):'';const dt=k[3]&&typeof k[3]=='string'&&!Array.isArray(k[2])&&!(k[2]>0)?k[3]:dmgTxt(k[2],i)+(k[3]&&(Array.isArray(k[2])||k[2]>0)?' '+k[3]:'');
+   return`<div class="hdk${i==3?' ult':''}"><div class="hdi"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="${sk[i]?IC[sk[i].ic]||'':''}"/></svg></div><div><b>${k[0]}${i==3?' <small>ULTIMATE</small>':''}</b><p>${k[1]}</p><span>⏱ ${c} s${dt?' · '+dt:''}</span><span class="lv">${i==3?'Unlocks at level 3, upgrades at 6 and 9':'Upgrade up to level 4'}</span></div></div>`}).join('')}
+  <button class="btn" id="hdpick">Play as ${d.name}</button>`;
+ $('hd').hidden=false;{const eq=SV.eq[d.id]|0;hdSkins(i,eq);pvShow(d,eq)}$('hdx').onclick=()=>$('hd').hidden=true;$('hdpick').onclick=()=>{const c=document.querySelector(`#hrow .card[data-i="${i}"]`);c&&c.click();$('hd').hidden=true};$('hdbox').scrollTop=0}
 const STORY=[
  {m:0,t:'Grimgear is smashing the market square. Go stop him!',v:['grimgear']},
  {m:0,t:'Hexa and Rustjaw teamed up downtown. Take them all down.',v:['hexa','rustjaw','grimgear']},
@@ -1356,6 +1422,7 @@ function animate(f){if(f.petG){const p=f.petG,pp=p.position;p.visible=!f.down;if
  m.g.visible=!(f.flash>0&&f.flash%4<2);
  const glow=f.boost>0||f.dmgT>0||(f.en>=100&&!f.clone&&f.kind!='minion');m.aura.visible=glow;if(glow){m.aura.material.color.setHex(f.dmgT>0?0xff3b3b:f.boost>0?0xff5fd2:f.kind=='hero'?0xffe066:0x9dff8a);m.aura.material.opacity=.12+.08*Math.sin(frame*.2)}
  m.bubble.visible=f.shieldHits>0;
+ {const k=f.skin&&SKINS[f.skin];if(k&&k.fx&&frame%5==0)emit(f.x+rnd(-.5,.5),f.y+rnd(.3,f.h),f.z+rnd(-.5,.5),k.fx,1,.03,.12,-.003,32);if(m.skRing)m.skRing.scale.setScalar(1+.1*Math.sin(frame*.1))}
  m.root.rotation.y=0;m.arms[0].rotation.z=0;
  if(m.bike){const r=f.rideT>0;m.bike.visible=r;m.root.position.y=r?.55:0;if(r){m.legs[0].rotation.x=m.legs[1].rotation.x=-1.2;m.bike.rotation.y=f.spin>0?-f.spin*.45:0}}
  if(f.emoT>0){f.emoT--;const t=frame*.25;if(f.emo==1){m.arms[0].rotation.x=-2.9;m.arms[0].rotation.z=Math.sin(t)*.45}else if(f.emo==2){m.root.rotation.y=Math.sin(t*.5)*.9;m.legs[0].rotation.x=Math.sin(t)*.7;m.legs[1].rotation.x=-Math.sin(t)*.7;m.arms[0].rotation.x=-1.6+Math.sin(t)*.7;m.arms[1].rotation.x=-1.6-Math.sin(t)*.7}else{m.arms[0].rotation.x=m.arms[1].rotation.x=-2.9;m.root.position.y+=Math.abs(Math.sin(t*.6))*.5}
@@ -1415,18 +1482,18 @@ function portraits(){
  const ps=new THREE.Scene();ps.add(new THREE.HemisphereLight(0xffffff,0x443366,1.1));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(2,3,4);ps.add(dl);
  const pc=new THREE.PerspectiveCamera(32,1,.1,50);
  const shot=def=>{const m=buildModel(def.look);m.anim&&m.anim({pt:0,spin:0,ballOut:false,shieldUp:false});m.g.rotation.y=.45;ps.add(m.g);const h=m.h;pc.position.set(0,h*.55,h*2.3);pc.lookAt(0,h*.5,0);frame=8;pr.render(ps,pc);const u=pr.domElement.toDataURL();ps.remove(m.g);return u};
- const card=(d,i)=>`<button class="card" data-i="${i}" aria-pressed="${i==0}"><img alt="" src="${d.img=shot(d)}"><b>${d.name}</b><span>${d.tag}</span></button>`;
+ const card=(d,i)=>`<button class="card" data-i="${i}" aria-pressed="${i==0}">${HD[d.id]?`<i class="inf" data-h="${i}" role="button" aria-label="Hero details">i</i>`:''}<img alt="" src="${d.img=shot(d)}"><b>${d.name}</b><span>${d.tag}</span></button>`;
  $('hrow').innerHTML=HEROES.map(card).join('');$('hrow2').innerHTML=HEROES.map((d,i)=>`<button class="card" data-i="${i}" aria-pressed="${i==1}"><img alt="" src="${d.img}"><b>${d.name}</b></button>`).join('');$('vrow').innerHTML=VILLAINS.map(card).join('');
  try{pr.dispose();pr.forceContextLoss()}catch(e){}
  for(const [row,set] of [['hrow',v=>hi=v],['hrow2',v=>hi2=v],['vrow',v=>vi=v]])$(row).querySelectorAll('.card').forEach(b=>b.onclick=()=>{set(+b.dataset.i);$(row).querySelectorAll('.card').forEach(x=>x.setAttribute('aria-pressed',x==b))});
 }
-portraits();showBest();buildCity();renderExtras();document.querySelectorAll('.mp').forEach(b=>b.onclick=()=>{SV.map=+b.dataset.k;saveSV();renderExtras()});$('hrow').addEventListener('click',()=>setTimeout(renderExtras,0));
+portraits();showBest();buildCity();renderExtras();document.querySelectorAll('.mp').forEach(b=>b.onclick=()=>{SV.map=+b.dataset.k;saveSV();renderExtras()});$('hrow').addEventListener('click',()=>setTimeout(renderExtras,0));$('hrow').addEventListener('click',e=>{const t=e.target.closest('.inf');if(t){e.stopPropagation();e.preventDefault();hdOpen(+t.dataset.h)}},true);
 
 let last=performance.now(),acc=0;const STEP=1000/60;
 function loop(ts){requestAnimationFrame(loop);acc+=Math.min(100,ts-last);last=ts;
  if(state!='menu'){let n=0;while(acc>=STEP&&n<4){acc-=STEP;if(state!='pause'&&state!='shop'&&state!='over')tick();else{updParts();updFx()}n++}if(acc>STEP)acc=0;render()}else acc=0}
 requestAnimationFrame(loop);
-window.__cc={get storyLv(){return storyLv},get between(){return between},get SV(){return SV},setMap:m=>setMap(m),get mapId(){return mapId},addCoins:n=>{addCoins(n);renderExtras()},drop:(x,y,z,t)=>drop(x,y,z,t),spawnG:()=>spawn('giant'),startWave:()=>startWave(),daily:()=>[daily(),SV.dl],spawnV:(id,x,z)=>mkF(VILLAINS.find(v=>v.id==id),'v','boss',x,z),netdbg:()=>JSON.stringify(snap()).length,get dbg(){return {mode,wins,roundT,round,my:net&&net.myPeer,mine:myHero()&&myHero().def.id}},gainXP:(h,a)=>gainXP(h,a),punch:f=>punch(f),foes:f=>foes(f),killAll:()=>{for(const e of fighters.slice())if(e.team=='v'&&!e.dead){e.inv=0;hurt(e,99999,hero)}},get queue(){return queue},get heroes(){return heroes},get state(){return state},get hero(){return hero},get fighters(){return fighters},get wave(){return wave},cityP,keys};
+window.__cc={hdOpen:i=>hdOpen(i),get storyLv(){return storyLv},get between(){return between},get SV(){return SV},setMap:m=>setMap(m),get mapId(){return mapId},addCoins:n=>{addCoins(n);renderExtras()},drop:(x,y,z,t)=>drop(x,y,z,t),spawnG:()=>spawn('giant'),startWave:()=>startWave(),daily:()=>[daily(),SV.dl],spawnV:(id,x,z)=>mkF(VILLAINS.find(v=>v.id==id),'v','boss',x,z),netdbg:()=>JSON.stringify(snap()).length,get dbg(){return {mode,wins,roundT,round,my:net&&net.myPeer,mine:myHero()&&myHero().def.id}},gainXP:(h,a)=>gainXP(h,a),punch:f=>punch(f),foes:f=>foes(f),killAll:()=>{for(const e of fighters.slice())if(e.team=='v'&&!e.dead){e.inv=0;hurt(e,99999,hero)}},get queue(){return queue},get heroes(){return heroes},get state(){return state},get hero(){return hero},get fighters(){return fighters},get wave(){return wave},cityP,keys};
 }
 }
 </script>
