@@ -519,18 +519,24 @@ function buildModel(L){
  part(BOX,suit,.62*bw,.8,.38,0,1.38,0,root);
  const arms=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(.43*bw*s,1.72,0);root.add(p);part(BOX,suit,.19*bw,.66,.21,0,-.32,0,p);part(BOX,glove,.24*bw,.24,.26,0,-.72,0,p);return p});
  if(L.head=='box')part(BOX,skin,.44,.44,.44,0,2.03,0,root);else part(SPH,skin,.22,.24,.22,0,2.03,0,root);
+ if(L.hero){const am=new THREE.MeshLambertMaterial({color:new THREE.Color(L.suit).lerp(new THREE.Color(0xe0d8c8),.45)}),gm=new THREE.MeshBasicMaterial({color:L.glove});mats.push(am,gm);
+  const D=(g,mt,sx,sy,sz,x,y,z,p)=>{const o=part(g,mt,sx,sy,sz,x,y,z,p);o.userData.nol=1;return o};
+  D(BOX,am,.5*bw,.3,.06,0,1.52,.2,root);const v1=D(BOX,gm,.24,.04,.02,-.09,1.44,.235,root);v1.rotation.z=.6;const v2=D(BOX,gm,.24,.04,.02,.09,1.44,.235,root);v2.rotation.z=-.6;
+  D(BOX,am,.66*bw,.1,.42,0,1.02,0,root);D(BOX,gm,.1,.08,.02,0,1.02,.215,root);
+  arms.forEach((a,i)=>{const s=i?1:-1;D(BOX,am,.3*bw,.14,.32,s*.03,.02,0,a);D(BOX,am,.24*bw,.12,.26,0,-.5,0,a);D(BOX,gm,.25*bw,.03,.27,0,-.43,0,a)});
+  legs.forEach(l=>{D(BOX,am,.24*bw,.16,.08,0,-.45,.13,l);D(BOX,am,.28*bw,.08,.38,0,-.78,.04,l)})}
  const anim=L.extra?L.extra(root,{arms,legs,mats}):null;
  return{g,root,legs,arms,anim,mats,h:2.28*sc,r:.42*sc*bw}
 }
 function addFighterVis(f){
  const m=buildModel(f.def.look);f.model=m;if(f.skin&&SKINS[f.skin])skinModel(m,f.skin);
  if(f.kind=='hero'){m.bike=bikeModel();m.bike.visible=false;m.g.add(m.bike);if(f.pet&&PETS[f.pet]){f.petG=petModel(f.pet);f.petG.position.set(f.x,f.y+2.4,f.z);scene.add(f.petG);f.petT=40}}
-m.g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(m.g);
+m.g.traverse(o=>{if(o.isMesh)o.castShadow=!o.userData.nol});scene.add(m.g);
  if(f.clone)m.mats.forEach(x=>{x.transparent=true;x.opacity=.55});
  m.aura=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.18,depthWrite:false}));m.aura.visible=false;m.g.add(m.aura);m.aura.position.y=m.h*.5;m.aura.scale.setScalar(m.h*.62);
  m.bubble=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color:0x6fb8ff,transparent:true,opacity:.22,depthWrite:false}));m.bubble.visible=false;m.g.add(m.bubble);m.bubble.position.y=m.h*.5;m.bubble.scale.setScalar(m.h*.7);
  f.shadow=new THREE.Mesh(new THREE.CircleGeometry(1,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.18,depthWrite:false}));f.shadow.rotation.x=-Math.PI/2;f.shadow.scale.setScalar(m.r*1.4);scene.add(f.shadow);
- {const oc=f.kind=='hero'?0xffffff:0xff2a2a,om=new THREE.MeshBasicMaterial({color:oc,side:THREE.BackSide});const ms=[];m.root.traverse(o=>{if(o.isMesh)ms.push(o)});for(const o of ms){const ol=new THREE.Mesh(o.geometry,om);ol.scale.setScalar(1.14);o.add(ol)}}
+ {const oc=f.kind=='hero'?0xffffff:0xff2a2a,om=new THREE.MeshBasicMaterial({color:oc,side:THREE.BackSide});const ms=[];m.root.traverse(o=>{if(o.isMesh&&!o.userData.nol)ms.push(o)});for(const o of ms){const ol=new THREE.Mesh(o.geometry,om);ol.scale.setScalar(1.14);o.add(ol)}}
  if(f.kind!='hero'){const rg=new THREE.Mesh(new THREE.RingGeometry(.75,1,32),new THREE.MeshBasicMaterial({color:0xff3b3b,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=.06;rg.scale.setScalar(m.r*1.5);m.g.add(rg)}
  if(f.kind=='hero'){const rg=new THREE.Mesh(new THREE.RingGeometry(.75,1,32),new THREE.MeshBasicMaterial({color:f.pcol||0xf2b84b,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=.06;rg.scale.setScalar(m.r*1.6);m.g.add(rg)}
  {const hb=new THREE.Group(),H=f.kind=='hero',rows=H?[[.26,f.pcol==0x6fd8ff?0x3ee0c8:0x3ee08a],[.12,0xa98bff]]:[[.26,f.kind=='boss'?0xff5a5a:0xff9a5a]];let y=0;f.hbars=[];
@@ -986,10 +992,25 @@ function saveSV(){try{localStorage.setItem(SAVEK,JSON.stringify(SV))}catch(e){}}
 function addCoins(n){SV.coins+=n;saveSV()}
 SV.up=SV.up||{};const upOf=id=>(SV.up[id]||[0,0]).map(v=>clamp(v|0,0,5));
 function applyUp(h,a){if(!h||!a)return;h.max=Math.round(h.max*(1+.1*a[0]));h.hp=h.max;h.pw=1+.1*a[1];h.upl=a}
-const SKINS=[null,{n:'Midnight',t:0,suit:0x26262e,limb:0x15151a,cost:100},{n:'Royal Gold',t:1,suit:0xffd23d,limb:0xb8901e,cost:200,e:0x403000},{n:'Frost',t:1,suit:0xf4f8ff,limb:0x9fc8e8,cost:300,fx:0xbff4ff},{n:'Neon Pulse',t:2,suit:0xff3fa8,limb:0x3a1060,cost:500,e:0x300018,fx:0xff6fd8,ring:0xff3fd2},{n:'Inferno',t:2,suit:0x3a1008,limb:0x1a0804,glove:0xff6a1a,cost:700,e:0x501000,fx:0xff7a2a,ring:0xff5a1a},{n:'Celestial',t:3,suit:0x1a2a6a,limb:0x0a1030,glove:0xfff2a0,cost:1200,e:0x101a50,fx:0xfff6c8,ring:0x9fe8ff,halo:1}];
+const SKINS=[null,{n:'Midnight',t:0,suit:0x26262e,limb:0x15151a,cost:100},{n:'Royal Gold',t:1,suit:0xffd23d,limb:0xb8901e,cost:200,e:0x403000},{n:'Frost',t:1,suit:0xf4f8ff,limb:0x9fc8e8,cost:300,fx:0xbff4ff},{n:'Neon Pulse',t:2,suit:0xff3fa8,limb:0x3a1060,cost:500,e:0x300018,fx:0xff6fd8,ring:0xff3fd2},{n:'Inferno',t:2,suit:0x3a1008,limb:0x1a0804,glove:0xff6a1a,cost:700,e:0x501000,fx:0xff7a2a,ring:0xff5a1a},{n:'Celestial',t:3,suit:0x1a2a6a,limb:0x0a1030,glove:0xfff2a0,cost:1200,e:0x101a50,fx:0xfff6c8,ring:0x9fe8ff,halo:1},
+ {n:'Blazeguard',t:3,suit:0x6a2a14,limb:0x2a1610,glove:0xff8a2a,cost:1500,e:0x200800,fx:0xff9a3d,ring:0xff6a1a,armor:{metal:0xd0b070,glow:0xff7a1a,wing:0xc0402a}},
+ {n:'Frostguard',t:3,suit:0x2a3a7a,limb:0x141c40,glove:0x6fd8ff,cost:1500,fx:0x9fe8ff,ring:0x4da6ff,armor:{metal:0xb8c4d8,glow:0x4dc8ff,wing:0x5a7ad0}},
+ {n:'Tideguard',t:3,suit:0x1a4a50,limb:0x0e2628,glove:0x4dfff0,cost:1500,fx:0x6dfff2,ring:0x2ad0c8,armor:{metal:0xd8d8d0,glow:0xffa040,wing:0x2aa0a8}},
+ {n:'Bloodguard',t:3,suit:0x5a0e12,limb:0x2a0608,glove:0xff3b3b,cost:1500,e:0x200000,fx:0xff5a3d,ring:0xff2a2a,armor:{metal:0xc8a870,glow:0xff6a1a,wing:0xa02020}}];
 const TIERS=[['Common','#b8c0cc'],['Rare','#4da6ff'],['Epic','#c06aff'],['Legendary','#ffc83d']];
 function skinModel(m,i){const k=SKINS[i];if(!k)return;m.mats[0].color.setHex(k.suit);m.mats[1].color.setHex(k.limb);m.mats[3].color.setHex(k.limb);if(k.e)m.mats[0].emissive.setHex(k.e);if(k.glove){m.mats[2].color.setHex(k.glove);m.mats[2].emissive.setHex(k.glove&0x7f7f7f)}
  if(k.ring){const r=new THREE.Mesh(new THREE.TorusGeometry(.75,.05,6,32),new THREE.MeshBasicMaterial({color:k.ring}));r.rotation.x=Math.PI/2;r.position.y=.08;m.g.add(r);m.skRing=r}
+ if(m.mats[5]){m.mats[5].color.setHex(k.suit).lerp(new THREE.Color(k.armor?k.armor.metal:0xe0d8c8),.5);m.mats[6].color.setHex(k.armor?k.armor.glow:k.glove||k.fx||k.suit)}
+ if(k.armor){const A=k.armor,mm=new THREE.MeshLambertMaterial({color:A.metal}),wm=new THREE.MeshLambertMaterial({color:A.wing,emissive:A.wing,emissiveIntensity:.3}),gl=new THREE.MeshBasicMaterial({color:A.glow}),r=m.root;
+  const D=(g,mt,sx,sy,sz,x,y,z,p)=>{const o=part(g,mt,sx,sy,sz,x,y,z,p);o.userData.nol=1;return o};
+  D(CONE,mm,.1,.45,.1,0,2.42,-.02,r);D(BOX,gl,.32,.05,.03,0,2.06,.24,r);
+  [-1,1].forEach(s=>{const h=D(CONE,mm,.05,.38,.05,s*.2,2.3,-.05,r);h.rotation.z=-s*.9;h.rotation.x=-.4});
+  m.arms.forEach((a,i)=>{const s=i?1:-1;D(BOX,mm,.42,.2,.44,s*.06,.08,0,a);for(let j=0;j<3;j++){const sp=D(CONE,wm,.06,.4,.06,s*.2,.22,-.13+j*.13,a);sp.rotation.z=-s*(.5+j*.15);sp.rotation.x=-.3}});
+  D(BOX,mm,.58,.38,.09,0,1.5,.22,r);D(BOX,gl,.08,.22,.02,0,1.46,.27,r);
+  [-1,0,1].forEach(x=>{const t=D(BOX,wm,.2,.32,.05,x*.2,.88,.21,r);t.rotation.x=.15});
+  [-1,1].forEach(s=>{for(let j=0;j<5;j++){const z=-.3-j*.03,x=s*(.25+j*.12),y=1.55-j*.18,rz=s*(.5+j*.22);const w=D(BOX,wm,.09,.95-j*.08,.18,x,y,z,r);w.rotation.z=rz;const e=D(BOX,gl,.03,.85-j*.08,.04,x+s*.03,y,z-.07,r);e.rotation.z=rz}});
+  const bl=new THREE.Group();bl.position.set(0,-.78,.1);bl.rotation.x=.5;m.arms[1].add(bl);D(BOX,mm,.07,.07,.3,0,0,.05,bl);D(BOX,mm,.34,.06,.06,0,0,.2,bl);D(BOX,gl,.09,.06,1.5,0,0,.95,bl);D(BOX,bm(0xffffff),.03,.07,1.3,0,0,.9,bl);
+  m.blade=D(BOX,new THREE.MeshBasicMaterial({color:A.glow,transparent:true,opacity:.3,depthWrite:false}),.24,.14,1.7,0,0,.95,bl)}
  if(k.halo){const h=new THREE.Mesh(new THREE.TorusGeometry(.26,.035,6,24),new THREE.MeshBasicMaterial({color:0xfff2a0}));h.rotation.x=Math.PI/2;h.position.y=2.42;m.root.add(h)}}
 const PETS=[null,{n:'🤖',cost:0,rate:60,range:14,o:{speed:.9,r:.18,dmg:5,c:0x6fd8ff}},{n:'🐉',cost:250,rate:80,range:13,o:{speed:.7,r:.28,dmg:7,c:0xff7a2a,aoe:2}},{n:'🦉',cost:400,rate:90,range:16,o:{speed:1.1,r:.2,dmg:6,c:0xfff27a,chain:1}}];
 function petModel(t){const g=new THREE.Group(),w=[];
@@ -1165,6 +1186,7 @@ function newGame(){
 
 
 /* ---------- hero details (MOBA-style hero page) ---------- */
+HEROES.forEach(d=>d.look.hero=1);
 const HD={
 lumen:{r:['Carry','Ranged','Healer'],dm:3,rg:4,df:1,b:'A street kid who caught a falling star. Now that starlight powers every blast, and the city never goes dark while Lumen is around.',k:[['Light Dash','Dashes forward, hitting every villain in the way.',18],['Flash Ring','A ring of light bursts out, hurting and stunning villains nearby.',14],['Glow Heal','Heals you and every hero close by.',0,'Heals 34 · 48 · 62 · 76'],['Sunbeam','A giant beam of light that blasts through everything in a line.',[45,30]]]},
 bulwark:{r:['Tank','Melee','Initiator'],dm:2,rg:1,df:1,b:'A retired bridge builder in a steel suit. Bulwark plants his feet and nothing gets past, not trucks, not villains, not even a wrecking ball.',k:[['Steel Charge','Charges forward and smashes villains aside.',20],['Iron Shield','Blocks the next 2 · 3 · 4 · 5 hits.',0],['Ground Slam','Slams the ground, stunning everything around him.',16],['Fortress','Powers up for 4 · 6 · 8 seconds and heals himself.',0,'Heals 30 · 60 · 90']]},
@@ -1188,7 +1210,7 @@ function pvShow(d,si){if(!pv){const c=document.createElement('canvas');c.width=4
  P.parts=P.parts||[];
  if(!P.run){P.run=true;const loop=()=>{if($('hd').hidden){P.run=false;return}P.m.g.rotation.y+=.02;try{P.m.anim&&P.m.anim({pt:0,spin:0,ballOut:false,shieldUp:false})}catch(e){}
   P.t=(P.t|0)+1;if(P.k&&P.k.fx&&P.t%4==0){const s=new THREE.Mesh(SPH,bm(P.k.fx));s.scale.setScalar(.06);s.position.set(rnd(-.6,.6),rnd(.2,P.m.h),rnd(-.6,.6));P.sc.add(s);P.parts.push(s)}
-  for(const s of P.parts){s.position.y+=.015;s.scale.multiplyScalar(.97)}P.parts=P.parts.filter(s=>{if(s.scale.x<.01){P.sc.remove(s);return false}return true});if(P.m.skRing)P.m.skRing.scale.setScalar(1+.1*Math.sin(P.t*.1));
+  for(const s of P.parts){s.position.y+=.015;s.scale.multiplyScalar(.97)}P.parts=P.parts.filter(s=>{if(s.scale.x<.01){P.sc.remove(s);return false}return true});if(P.m.skRing)P.m.skRing.scale.setScalar(1+.1*Math.sin(P.t*.1));if(P.m.blade)P.m.blade.material.opacity=.22+.14*Math.sin(P.t*.2);
  P.r.render(P.sc,P.cam);requestAnimationFrame(loop)};loop()}}
 function hdSkins(i,sel){const d=HEROES[i],id=d.id,own=SV.sk[id]||[0],eq=SV.eq[id]|0;
  $('hdsk').innerHTML=SKINS.map((k,j)=>{const t=k?TIERS[k.t]:TIERS[0],o=j==0||own.includes(j),c=k?k.suit:d.look.suit,l=k?k.limb:(d.look.limb||d.look.suit);
@@ -1422,7 +1444,7 @@ function animate(f){if(f.petG){const p=f.petG,pp=p.position;p.visible=!f.down;if
  m.g.visible=!(f.flash>0&&f.flash%4<2);
  const glow=f.boost>0||f.dmgT>0||(f.en>=100&&!f.clone&&f.kind!='minion');m.aura.visible=glow;if(glow){m.aura.material.color.setHex(f.dmgT>0?0xff3b3b:f.boost>0?0xff5fd2:f.kind=='hero'?0xffe066:0x9dff8a);m.aura.material.opacity=.12+.08*Math.sin(frame*.2)}
  m.bubble.visible=f.shieldHits>0;
- {const k=f.skin&&SKINS[f.skin];if(k&&k.fx&&frame%5==0)emit(f.x+rnd(-.5,.5),f.y+rnd(.3,f.h),f.z+rnd(-.5,.5),k.fx,1,.03,.12,-.003,32);if(m.skRing)m.skRing.scale.setScalar(1+.1*Math.sin(frame*.1))}
+ {const k=f.skin&&SKINS[f.skin];if(k&&k.fx&&frame%5==0)emit(f.x+rnd(-.5,.5),f.y+rnd(.3,f.h),f.z+rnd(-.5,.5),k.fx,1,.03,.12,-.003,32);if(m.skRing)m.skRing.scale.setScalar(1+.1*Math.sin(frame*.1));if(m.blade)m.blade.material.opacity=.22+.14*Math.sin(frame*.2)}
  m.root.rotation.y=0;m.arms[0].rotation.z=0;
  if(m.bike){const r=f.rideT>0;m.bike.visible=r;m.root.position.y=r?.55:0;if(r){m.legs[0].rotation.x=m.legs[1].rotation.x=-1.2;m.bike.rotation.y=f.spin>0?-f.spin*.45:0}}
  if(f.emoT>0){f.emoT--;const t=frame*.25;if(f.emo==1){m.arms[0].rotation.x=-2.9;m.arms[0].rotation.z=Math.sin(t)*.45}else if(f.emo==2){m.root.rotation.y=Math.sin(t*.5)*.9;m.legs[0].rotation.x=Math.sin(t)*.7;m.legs[1].rotation.x=-Math.sin(t)*.7;m.arms[0].rotation.x=-1.6+Math.sin(t)*.7;m.arms[1].rotation.x=-1.6-Math.sin(t)*.7}else{m.arms[0].rotation.x=m.arms[1].rotation.x=-2.9;m.root.position.y+=Math.abs(Math.sin(t*.6))*.5}
